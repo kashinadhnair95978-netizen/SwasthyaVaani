@@ -28,8 +28,12 @@
           <li><a href="https://github.com/sidharthunni/swasthyavaani" target="_blank">GitHub</a></li>
         </ul>
         <div class="nav-actions">
-          <a href="#playground" class="btn-secondary">Test Voice OS</a>
-          <button id="openPilotBtn" class="btn-primary">Request Pilot</button>
+          <div id="practitionerStatusPill" class="practitioner-status-pill">
+            <span id="practitionerStatusText">🔒 Public View &bull; Clinical Suite Gated</span>
+          </div>
+          <button id="openVerifyModalBtn" class="btn-primary" style="padding: 8px 16px; font-size: 13px;">Verify Govt ID</button>
+          <button id="lockTerminalBtn" class="btn-secondary" style="display: none; padding: 8px 14px; font-size: 12px;">Lock / Exit</button>
+          <button id="openPilotBtn" class="btn-secondary" style="padding: 8px 16px; font-size: 13px;">Request Pilot</button>
         </div>
       </nav>
     </header>
@@ -65,8 +69,27 @@
         </p>
       </div>
 
-      <!-- Bento Terminal Card -->
-      <div class="terminal-bento-card">
+      <!-- Bento Terminal Card with Relative Overlay Container -->
+      <div class="terminal-bento-card terminal-relative-container">
+        <!-- Locked Terminal Overlay (Visible when not verified) -->
+        <div id="terminalLockedOverlay" class="terminal-locked-overlay">
+          <div class="locked-shield-icon">🛡️</div>
+          <h3 class="locked-title">Protected Clinical Operating System</h3>
+          <p class="locked-desc">
+            In compliance with <b>Ayushman Bharat Digital Mission (ABDM)</b> and <b>DISHA Healthcare Data Privacy Regulations</b>, 
+            active pediatric triage, patient dictation, biomarker scan, and 108 emergency referral are restricted to 
+            certified medical personnel (Doctors, ANMs, ASHA workers).
+          </p>
+          <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;">
+            <button id="unlockTerminalBtn" class="btn-primary" style="padding: 12px 24px; font-size: 14px;">
+              🔍 Scan Official Healthcare Working ID
+            </button>
+            <button id="evaluatorBypassBtn" class="btn-secondary" style="padding: 12px 20px; font-size: 14px; border-color: rgba(6, 182, 212, 0.4);">
+              ⚡ Hackathon Evaluator Instant Pass
+            </button>
+          </div>
+        </div>
+
         <div class="terminal-header">
           <div class="terminal-controls">
             <span class="dot dot-red"></span>
@@ -85,7 +108,7 @@
           </div>
         </div>
 
-        <div class="terminal-grid">
+        <div class="terminal-grid" id="terminalActiveGrid">
           <!-- Left Column: Voice Intake & Directives -->
           <div class="terminal-subpanel">
             <div class="panel-title">
@@ -317,6 +340,50 @@
     </div>
   </div>
 
+  <!-- Medical Practitioner Verification Modal -->
+  <div id="verifyModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 600px;">
+      <button id="closeVerifyModalBtn" class="modal-close-btn">&times;</button>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+        <span style="font-size: 24px;">🪪</span>
+        <h3 style="font-family: var(--font-display); font-size: 20px; color: #F8FAFC;">
+          Government Practitioner ID Verification
+        </h3>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+        Scan or inspect your government-issued healthcare identification card (ASHA, ANM, or Medical Officer Registration) to unlock the live clinical triage terminal.
+      </p>
+
+      <!-- Select Sample Credential or Upload -->
+      <div style="margin-bottom: 14px;">
+        <label style="font-size: 11px; font-weight: 700; color: #94A3B8; text-transform: uppercase; display: block; margin-bottom: 6px;">
+          Select Official Card to Inspect &amp; Verify:
+        </label>
+        <select id="sampleIdSelect" class="scenario-pill-select" style="width: 100%; border-radius: 10px; padding: 10px;">
+          <option value="asha_varanasi">ASHA Worker Card — Smt. Sunita Devi (NHM Uttar Pradesh, ASHA-UP-VNS-042)</option>
+          <option value="anm_dahod">ANM Nurse Card — Smt. Rekha Ben Patel (Gujarat Nursing Council, ANM-GJ-DHD-088)</option>
+          <option value="doctor_pediatric">Medical Officer Card — Dr. Rajeshwar Rao, MD (National Medical Commission, NMC-2017-84920)</option>
+        </select>
+      </div>
+
+      <!-- ID Card Scanner Viewport -->
+      <div class="id-card-viewport">
+        <div class="id-scanner-laser"></div>
+        <img id="idCardPreview" class="id-card-img-preview" src="" alt="Government ID Preview">
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <button id="scanIdCardBtn" class="btn-primary" style="flex: 2; justify-content: center; padding: 12px;">
+          🔍 Scan &amp; Verify Government Card
+        </button>
+        <button id="evaluatorBypassBtn" class="btn-secondary" style="flex: 1; justify-content: center; padding: 12px; font-size: 13px;">
+          ⚡ Evaluator Pass
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="practitioner_scanner.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

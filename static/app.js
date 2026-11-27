@@ -198,8 +198,18 @@ document.addEventListener("DOMContentLoaded", () => {
     loadCase(e.target.value);
   });
 
+  function checkPractitionerAccess() {
+    if (window.PractitionerGate && !window.PractitionerGate.isVerified()) {
+      const verifyModal = document.getElementById("verifyModal");
+      if (verifyModal) verifyModal.style.display = "flex";
+      return false;
+    }
+    return true;
+  }
+
   // Microphone toggle
   micBtn.addEventListener("click", () => {
+    if (!checkPractitionerAccess()) return;
     isRecording = !isRecording;
     if (isRecording) {
       micBtn.style.background = "#EF4444";
@@ -227,6 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // TTS Voice directive
   playDirectiveBtn.addEventListener("click", () => {
+    if (!checkPractitionerAccess()) return;
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
       const utt = new SpeechSynthesisUtterance(directiveText.textContent);
@@ -240,6 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Optical scan
   scanBiomarkerBtn.addEventListener("click", () => {
+    if (!checkPractitionerAccess()) return;
     scanBiomarkerBtn.textContent = "Processing pixel histogram...";
     setTimeout(() => {
       scanBiomarkerBtn.textContent = "Scan & Analyze Biomarker";
@@ -249,6 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Emergency dispatch
   dispatchAmbulanceBtn.addEventListener("click", () => {
+    if (!checkPractitionerAccess()) return;
     alert(
       `🚨 EMERGENCY 108 AMBULANCE DISPATCHED!\n\n` +
       `Patient: ${activeCase.patient}\n` +
