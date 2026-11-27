@@ -3,271 +3,320 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SwasthyaVaani | Voice-Directed Multimodal Pediatric Triage Terminal</title>
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+  <title>SwasthyaVaani | Voice-First Multimodal Pediatric Triage OS</title>
+  <meta name="description" content="Commercial frontline pediatric triage OS powered by Wispr Flow conversational voice intelligence and optical computer vision for rural Bharat.">
+  <link rel="icon" type="image/svg+xml" href="brand/icon.svg">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- Top Navigation / Status Header -->
-  <header class="app-header">
-    <div class="brand-section">
-      <div class="brand-icon">SV</div>
-      <div class="brand-meta">
-        <h1>SwasthyaVaani <span>Bharat Triage</span></h1>
-        <p>India's First Voice-Directed Multimodal Frontline Pediatric Terminal</p>
-      </div>
-    </div>
+  <!-- Ambient Radial Glows -->
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
 
-    <div class="header-status">
-      <div class="status-chip">
+  <div class="container">
+    <!-- Floating Navigation Bar -->
+    <header class="navbar-wrapper">
+      <nav class="navbar">
+        <a href="#" class="brand-link">
+          <img src="brand/logo.svg" alt="SwasthyaVaani Logo" class="brand-logo-img">
+        </a>
+        <ul class="nav-links">
+          <li><a href="#playground">Interactive Sandbox</a></li>
+          <li><a href="#pillars">Architecture</a></li>
+          <li><a href="#calculator">Panchayat ROI</a></li>
+          <li><a href="https://github.com/sidharthunni/swasthyavaani" target="_blank">GitHub</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a href="#playground" class="btn-secondary">Test Voice OS</a>
+          <button id="openPilotBtn" class="btn-primary">Request Pilot</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="badge-tag">
         <span class="pulse-dot"></span>
-        <span><b>Wispr Flow:</b> Active</span>
+        POWERED BY WISPR FLOW &bull; ABDM FHIR R4 NATIVE
       </div>
-      <div class="status-chip">
-        <span>📍 <b>Panchayat:</b> Kolar Gram Panchayat</span>
-      </div>
-      <div class="status-chip">
-        <span>🆔 <b>Officer:</b> ASHA-KN-4081 (Certified)</span>
-      </div>
-      <div class="status-chip" style="color: #34d399;">
-        <span>🛡️ <b>ABDM:</b> FHIR R4 Ready</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main 3-Column Interactive Terminal -->
-  <main class="main-container">
-
-    <!-- Column 1: Spoken Clinical Intake (Wispr Flow) -->
-    <section class="panel-card">
-      <div class="panel-header">
-        <div class="panel-title">
-          <span>🎙️</span>
-          <span>1. Spoken Intake</span>
-        </div>
-        <span class="panel-badge badge-purple">Wispr Flow AI</span>
-      </div>
-
-      <div class="panel-body">
-        <!-- Scenario Preset Picker for Easy Demonstration -->
-        <div class="scenario-box">
-          <label>Load Authentic Clinical Scenario</label>
-          <select id="scenarioSelector" class="scenario-select">
-            <option value="case_1_sam_anemia">Case 1: Severe Acute Malnutrition (SAM) + Anemia (RED)</option>
-            <option value="case_2_mam_diarrhea">Case 2: Moderate Malnutrition + Acute Diarrhea (YELLOW)</option>
-            <option value="case_3_malaria_positive">Case 3: Febrile Infant + Malaria RDT Positive (RED)</option>
-            <option value="case_4_mild_coryza">Case 4: Mild Cough & Cold, Well-Nourished (GREEN)</option>
-          </select>
-        </div>
-
-        <!-- Voice Dictation Box -->
-        <div class="mic-control-box">
-          <button id="micBtn" class="mic-button" title="Click to dictate spoken symptoms">
-            🎤
-          </button>
-          <div style="font-size: 13px; font-weight: 600;" id="micStatus">
-            Tap mic or choose scenario to dictate
-          </div>
-
-          <!-- Audio Waveform Visualization -->
-          <div class="waveform-container" id="waveform">
-            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-          </div>
-        </div>
-
-        <!-- Live Transcript with Filler Word Removal -->
-        <div>
-          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">
-            Spoken Dialect Transcript (Fillers Filtered)
-          </div>
-          <div id="transcriptDisplay" class="transcript-box">
-            "Um, bacche ki umar 14 mahine hai, teen din se tez bukhar hai, doodh nahi pee rahi, aur dono pairo mein soojan dikh rahi hai."
-          </div>
-        </div>
-
-        <!-- Extracted Clinical Entities -->
-        <div>
-          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">
-            Extracted Clinical Parameters
-          </div>
-          <div id="entitiesDisplay" style="display: flex; flex-wrap: wrap; gap: 6px;">
-            <span class="panel-badge badge-blue">Age: 14 Months</span>
-            <span class="panel-badge badge-red">Fever: 3 Days</span>
-            <span class="panel-badge badge-red">Pedal Edema: Positive</span>
-            <span class="panel-badge badge-amber">Anorexia: Yes</span>
-          </div>
-        </div>
-
-        <!-- Voice Directive Card (Agent Prompts the Worker) -->
-        <div class="voice-directive-box">
-          <div class="voice-directive-title">
-            <span>🔊</span>
-            <span>Spoken Agent Directive</span>
-          </div>
-          <div class="voice-directive-text" id="directiveText">
-            "लक्षणों के आधार पर: कृपया बच्चे की निचली पलक (Conjunctiva) स्कैन करें और बांह का फीता (MUAC) कैमरे के सामने लाएं।"
-          </div>
-          <button id="playDirectiveBtn" class="btn-primary" style="padding: 6px 12px; font-size: 12px; align-self: flex-start; margin-top: 4px;">
-            ▶️ Hear Voice Directive
-          </button>
-        </div>
+      <h1 class="hero-title">
+        Transforming Frontline Voice into <br>
+        <span class="gradient-text">Pediatric Precision</span> at the Doorstep.
+      </h1>
+      <p class="hero-description">
+        In rural India, health workers holding crying infants cannot type into smartphone forms. 
+        SwasthyaVaani unites hands-free conversational voice AI with multimodal computer vision to triage 
+        Severe Acute Malnutrition, Anemia, and Sepsis in seconds.
+      </p>
+      <div class="hero-cta-group">
+        <a href="#playground" class="btn-primary">Launch Live Sandbox &rarr;</a>
+        <button id="openHeroPilotBtn" class="btn-secondary">Panchayat Rollout Kit</button>
       </div>
     </section>
 
-    <!-- Column 2: Voice-Directed Optical Scanner Dock (Computer Vision) -->
-    <section class="panel-card">
-      <div class="panel-header">
-        <div class="panel-title">
-          <span>📷</span>
-          <span>2. Optical Diagnostic Dock</span>
-        </div>
-        <span class="panel-badge badge-emerald">On-Device CV</span>
+    <!-- Interactive Live Sandbox Section -->
+    <section id="playground" class="playground-section">
+      <div class="section-header">
+        <h2 class="section-title">Experience the Voice Triage Terminal</h2>
+        <p class="section-subtitle">
+          Test real-time conversational intake, dialect entity extraction, optical biomarker detection, 
+          and emergency referral dispatch live in your browser.
+        </p>
       </div>
 
-      <div class="panel-body">
-        <!-- Target Selection -->
-        <div class="scanner-controls">
-          <div class="scan-tab active" data-target="conjunctiva" id="tabConjunctiva">
-            👁️ Lower Eyelid (Pallor)
+      <!-- Bento Terminal Card -->
+      <div class="terminal-bento-card">
+        <div class="terminal-header">
+          <div class="terminal-controls">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
           </div>
-          <div class="scan-tab" data-target="muac" id="tabMUAC">
-            📏 MUAC Arm Tape
+          <div class="terminal-tabs">
+            <select id="scenarioSelector" class="scenario-pill-select">
+              <option value="case_1">Case 1: SAM & Severe Anemia (Varanasi, UP)</option>
+              <option value="case_2">Case 2: Severe Pneumonia & MAM (Dahod, GJ)</option>
+              <option value="case_3">Case 3: Falciparum Malaria with Rigors (Ranchi, JH)</option>
+            </select>
           </div>
-          <div class="scan-tab" data-target="rdt" id="tabRDT">
-            🧪 Malaria RDT Strip
-          </div>
-        </div>
-
-        <!-- Camera / Optical Viewport with HUD Overlay -->
-        <div class="scanner-viewport">
-          <video id="webcam" class="scanner-video" autoplay playsinline muted style="display: none;"></video>
-          <img id="sampleScanImg" src="" style="width: 100%; height: 100%; object-fit: cover;" alt="Scan Preview">
-          <canvas id="scannerCanvas" class="scanner-canvas"></canvas>
-
-          <div class="scanner-hud">
-            <div class="hud-top">
-              <span class="hud-tag" id="hudModeTag">MODE: CONJUNCTIVA</span>
-              <span class="hud-tag" style="border-color: #3b82f6; color: #3b82f6;">SPECTRAL: RGB-HIST</span>
-            </div>
-            <div class="hud-center">
-              <div style="width: 6px; height: 6px; background: var(--emerald-main); border-radius: 50%;"></div>
-            </div>
-            <div style="font-family: monospace; font-size: 11px; color: var(--emerald-main); background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px;">
-              <span id="hudTelemetry">NORM-R: 0.362 | PALLOR RISK: HIGH (88%)</span>
-            </div>
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-cyan);">
+            GPS: ACTIVE &bull; GRAM PANCHAYAT HUB
           </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div style="display: flex; gap: 10px;">
-          <button id="captureBtn" class="btn-primary" style="flex: 1;">
-            📸 Scan & Analyze Biomarker
-          </button>
-          <button id="toggleCameraBtn" class="btn-primary" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border-color); color: var(--text-main);">
-            🔄 Camera
-          </button>
-        </div>
+        <div class="terminal-grid">
+          <!-- Left Column: Voice Intake & Directives -->
+          <div class="terminal-subpanel">
+            <div class="panel-title">
+              <span>1. Hands-Free Voice Intake</span>
+              <span id="micStatus" class="status-badge badge-live">Wispr Flow Ready</span>
+            </div>
 
-        <!-- Computer Vision Telemetry Breakdown -->
-        <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px;">
-          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 8px;">
-            Verified Optical Biomarkers
+            <!-- Waveform Visualizer -->
+            <div class="waveform-box" id="waveform">
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+
+            <button id="micBtn" class="btn-primary" style="width: 100%; justify-content: center;">
+              🎙️ Speak Hindi / English Dictation
+            </button>
+
+            <!-- Transcript & Extracted Entities -->
+            <div class="transcript-card" id="transcriptBox">
+              Loading scenario audio...
+            </div>
+
+            <div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px;">
+                Extracted Clinical Parameters:
+              </div>
+              <div class="entity-tags" id="entityPills"></div>
+            </div>
+
+            <!-- Spoken Audio Guidance Directives -->
+            <div style="background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 12px; padding: 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 11px; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase;">
+                  🔊 Spoken Clinical Guidance:
+                </span>
+                <button id="playDirectiveBtn" class="btn-secondary" style="padding: 4px 10px; font-size: 11px;">
+                  Play TTS
+                </button>
+              </div>
+              <p id="directiveText" style="font-size: 13px; color: #E2E8F0; line-height: 1.4;"></p>
+            </div>
           </div>
-          <div id="cvResultsDisplay" style="font-size: 13px; line-height: 1.6;">
-            <div>• <b>Palpebral Conjunctiva:</b> <span style="color: #f87171; font-weight: 700;">Severe Pallor (Hb &lt; 7.0 g/dL)</span></div>
-            <div>• <b>MUAC Tape:</b> <span style="color: #f87171; font-weight: 700;">Red Zone (110 mm) - Severe Acute Malnutrition</span></div>
-            <div>• <b>Malaria RDT:</b> <span style="color: #9ca3af;">Not Required for this symptom cluster</span></div>
+
+          <!-- Right Column: Optical Biomarker HUD & IMNCI Protocol -->
+          <div class="terminal-subpanel">
+            <div class="panel-title">
+              <span>2. Optical Biomarker HUD</span>
+              <span class="status-badge badge-live">Target Locked</span>
+            </div>
+
+            <!-- HUD Viewscreen -->
+            <div class="hud-viewscreen">
+              <img id="hudTargetImg" class="hud-target-img" src="" alt="Scan Target">
+              <div class="hud-reticle-overlay">
+                <div class="hud-reticle-box"></div>
+              </div>
+              <div class="hud-telemetry-strip">
+                <span id="hudTelemetry">NORM-R: 0.354 | PALLOR: SEVERE</span>
+                <span>SPECTRAL CV v2.4</span>
+              </div>
+            </div>
+
+            <button id="scanBiomarkerBtn" class="btn-secondary" style="width: 100%; justify-content: center;">
+              📸 Scan & Analyze Biomarker
+            </button>
+
+            <!-- Triage & Referral Action Card -->
+            <div class="triage-urgent-banner" id="triageAlertCard">
+              <div class="triage-alert-title">
+                <span id="triageTitle">RED ALERT: SEVERE MALNUTRITION</span>
+                <span id="triageBadge" class="status-badge badge-urgent">RED URGENT</span>
+              </div>
+              <div id="riskScore" style="font-family: var(--font-mono); font-size: 13px; color: #FCA5A5; margin-bottom: 12px;">
+                RISK: 94 / 100
+              </div>
+              <ul class="triage-actions-list" id="triageActionsList"></ul>
+            </div>
+
+            <!-- Referral & Health Stack Actions -->
+            <div style="display: flex; gap: 12px; margin-top: auto;">
+              <button id="dispatchAmbulanceBtn" class="btn-primary" style="flex: 1; justify-content: center; background: #EF4444; box-shadow: var(--shadow-glow-red);">
+                🚨 Dispatch 108 Ambulance
+              </button>
+              <button id="viewFhirModalBtn" class="btn-secondary" style="flex: 1; justify-content: center;">
+                📋 ABDM FHIR JSON
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Column 3: Multimodal Triage Decision & ABDM Dispatch -->
-    <section class="panel-card">
-      <div class="panel-header">
-        <div class="panel-title">
-          <span>🛡️</span>
-          <span>3. Clinical Triage & Actions</span>
-        </div>
-        <span class="panel-badge badge-red" id="triageBadge">RED ALERT</span>
+    <!-- 3-Pillars Bento Grid -->
+    <section id="pillars" style="padding: 40px 0 80px;">
+      <div class="section-header">
+        <h2 class="section-title">Built for Frontline Realities</h2>
+        <p class="section-subtitle">
+          Engineered specifically for the physical, linguistic, and connectivity constraints of rural sub-centres.
+        </p>
       </div>
 
-      <div class="panel-body">
-        <!-- Triage Alert Card -->
-        <div id="triageAlertCard" class="triage-alert-card alert-red">
-          <div class="triage-header-row">
-            <span class="triage-category-title" id="triageTitle">CRITICAL: URGENT DISTRICT REFERRAL</span>
-            <span class="triage-score-badge" id="riskScoreBadge">RISK: 92/100</span>
-          </div>
-          <div style="font-size: 12.5px; opacity: 0.9;" id="triageSubtitle">
-            Primary Findings: Severe Acute Malnutrition (SAM) + Severe Pallor
-          </div>
-        </div>
-
-        <!-- Mandatory IMNCI Protocol Actions -->
-        <div>
-          <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 8px;">
-            Authorized IMNCI Protocol Directives
-          </div>
-          <ul class="triage-checklist" id="protocolActionsList">
-            <li><i>✓</i> <span>Initiate 108 Emergency Ambulance Dispatch to District Hospital.</span></li>
-            <li><i>✓</i> <span>Administer 1st dose of Vitamin A & prevent hypoglycemia with 10% glucose water.</span></li>
-            <li><i>✓</i> <span>Keep child warm with Kangaroo Mother Care (KMC) during transit.</span></li>
-            <li><i>✓</i> <span>Automated alert transmitted to Community Health Officer (CHO).</span></li>
-          </ul>
-        </div>
-
-        <!-- Emergency Action Trigger -->
-        <button id="dispatchEmergencyBtn" class="btn-danger">
-          🚨 Dispatch 108 Emergency Referral
-        </button>
-
-        <!-- ABDM FHIR Export Card -->
-        <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; margin-top: auto;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span style="font-size: 12px; font-weight: 700; color: #34d399;">ABDM FHIR R4 Bundle</span>
-            <span style="font-size: 10px; background: rgba(52, 211, 153, 0.15); color: #34d399; padding: 2px 6px; border-radius: 4px;">Verified</span>
-          </div>
-          <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 10px;">
-            Standards-compliant HL7 FHIR DiagnosticReport encrypted and ready for Ayushman Bharat Health Account (ABHA) sync.
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-icon">🎙️</div>
+          <h3 class="pillar-title">Wispr Flow Dialect Engine</h3>
+          <p class="pillar-desc">
+            Natural clinical dictation in Hindi, Tamil, Bengali, Marathi, and Hinglish. Automatically removes 
+            hesitation fillers ("matlab", "um", "jaise ki") and ambient village clinic noise to extract 
+            pediatric parameters hands-free.
           </p>
-          <button id="viewFhirBtn" class="btn-primary" style="width: 100%; background: #1e293b; border: 1px solid var(--border-color); color: #f3f4f6; font-size: 12px; padding: 8px;">
-            📄 View ABDM FHIR JSON Bundle
-          </button>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-icon">👁️</div>
+          <h3 class="pillar-title">Multimodal Optical Reticle</h3>
+          <p class="pillar-desc">
+            Standard smartphone cameras and USB otoscopes measure conjunctival pallor via erythema indexing, 
+            segment Mid-Upper Arm Circumference (MUAC) tape color zones, and read rapid malaria/dengue test cassettes 
+            under poor hut illumination.
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-icon">🏛️</div>
+          <h3 class="pillar-title">National Health Stack (ABDM)</h3>
+          <p class="pillar-desc">
+            Offline-first SQLite queue auto-generates ABDM FHIR R4 Document Bundles linked to the child's ABHA ID. 
+            Instantly syncs with District Hospital Nutrition Rehabilitation Centres (NRC) upon entering cellular coverage.
+          </p>
         </div>
       </div>
     </section>
 
-  </main>
+    <!-- Panchayat Hub-and-Spoke ROI Calculator -->
+    <section id="calculator" style="padding: 20px 0 80px;">
+      <div class="calculator-card">
+        <div class="calc-grid">
+          <div class="calc-slider-box">
+            <div class="badge-tag" style="margin-bottom: 0;">PANCHAYAT PROCUREMENT MODEL</div>
+            <h3 style="font-family: var(--font-display); font-size: 28px; font-weight: 800;">
+              Hardware Hub-and-Spoke Economics
+            </h3>
+            <p style="color: var(--text-muted); font-size: 15px;">
+              Instead of procuring 1.4 million personal smartphones, SwasthyaVaani deploys shared diagnostic 
+              hub kits at Gram Panchayats. Adjust the scale to view capital savings:
+            </p>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 14px; margin-bottom: 8px;">
+                <span>Gram Panchayats:</span>
+                <span id="panchayatVal" style="color: var(--accent-cyan); font-weight: 700;">1,000</span>
+              </div>
+              <input type="range" id="panchayatSlider" class="calc-slider" min="100" max="50000" step="100" value="1000">
+            </div>
+          </div>
+
+          <div class="calc-metrics">
+            <div class="metric-stat-box">
+              <div class="stat-number" id="capexSaved">₹4.50 Cr</div>
+              <div class="stat-label">Taxpayer Capex Saved vs Individual Phones</div>
+            </div>
+            <div class="metric-stat-box">
+              <div class="stat-number" id="livesProtected" style="color: var(--accent-emerald);">4,200</div>
+              <div class="stat-label">Infants Protected from Delayed Triage / Year</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div style="margin-bottom: 16px;">
+        <img src="brand/logo.svg" alt="SwasthyaVaani" style="height: 32px; filter: grayscale(30%);">
+      </div>
+      <p style="margin-bottom: 12px;">
+        Built for India &bull; Open Standards &bull; WHO / ICMR IMNCI Protocol Compliant &bull; Scaler × Wispr Flow 2026
+      </p>
+      <div>
+        <a href="https://github.com/sidharthunni/swasthyavaani" target="_blank">GitHub Codebase</a>
+        <a href="#playground">Live Terminal</a>
+        <a href="https://sidharthunni.github.io/swasthyavaani/" target="_blank">Pages Deployment</a>
+      </div>
+      <p style="margin-top: 24px; font-size: 12px; color: #475569;">
+        Lead: Sidharth Unni &bull; Team: Karthikeya Chowdary Mannam, Kashinadh Nair
+      </p>
+    </footer>
+  </div>
 
   <!-- ABDM FHIR JSON Modal -->
-  <div id="fhirModal" class="modal-overlay" style="display: none;">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 style="font-size: 15px; font-weight: 700;">Ayushman Bharat (ABDM) FHIR R4 Clinical Document</h3>
-        <button id="closeModalBtn" style="background: none; border: none; color: #fff; font-size: 20px; cursor: pointer;">✕</button>
-      </div>
-      <pre class="modal-body" id="fhirJsonContent"></pre>
-      <div style="padding: 12px 20px; background: var(--bg-secondary); border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
-        <button id="copyFhirBtn" class="btn-primary" style="font-size: 12px; padding: 6px 14px;">Copy FHIR JSON</button>
+  <div id="fhirModal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="closeModalBtn" class="modal-close-btn">&times;</button>
+      <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 8px; color: #38BDF8;">
+        Ayushman Bharat Digital Mission (ABDM) FHIR R4 Bundle
+      </h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
+        Official HL7 FHIR Document Bundle for National Health Stack inter-operability.
+      </p>
+      <pre id="fhirJson" style="background: #020617; padding: 16px; border-radius: 10px; font-family: var(--font-mono); font-size: 11px; color: #A5F3FC; max-height: 320px; overflow-y: auto; border: 1px solid var(--border-subtle);"></pre>
+      <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+        <button id="copyFhirBtn" class="btn-primary" style="padding: 8px 18px; font-size: 12px;">Copy JSON</button>
       </div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <div>
-      <b>SwasthyaVaani</b> — Scaler × Wispr Flow Hackathon Round 2 Prototype
+  <!-- Pilot Request Modal -->
+  <div id="pilotModal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="closePilotModalBtn" class="modal-close-btn">&times;</button>
+      <h3 style="font-family: var(--font-display); font-size: 20px; margin-bottom: 8px;">
+        Request State Health Pilot / Tender Evaluation
+      </h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+        Deploy SwasthyaVaani across your district's Gram Panchayats with zero cloud vendor lock-in.
+      </p>
+      <form id="pilotForm" style="display: flex; flex-direction: column; gap: 14px;">
+        <input type="text" placeholder="Official Full Name" required style="background: var(--bg-glass-input); border: 1px solid var(--border-subtle); padding: 12px; border-radius: 10px; color: #fff; font-family: inherit;">
+        <input type="email" placeholder="Official / Government Email" required style="background: var(--bg-glass-input); border: 1px solid var(--border-subtle); padding: 12px; border-radius: 10px; color: #fff; font-family: inherit;">
+        <input type="text" placeholder="State Health Mission / Organization" required style="background: var(--bg-glass-input); border: 1px solid var(--border-subtle); padding: 12px; border-radius: 10px; color: #fff; font-family: inherit;">
+        <input type="number" placeholder="Estimated Gram Panchayats (e.g. 250)" min="10" required style="background: var(--bg-glass-input); border: 1px solid var(--border-subtle); padding: 12px; border-radius: 10px; color: #fff; font-family: inherit;">
+        <button type="submit" class="btn-primary" style="justify-content: center; padding: 12px; margin-top: 8px;">
+          Submit Pilot Inquiry &rarr;
+        </button>
+      </form>
     </div>
-    <div>
-      Theme: Healthcare Access | Hub Model: 2-3 Shared Kits / Gram Panchayat | Zero Secret Keys Required
-    </div>
-  </footer>
+  </div>
 
-  <script src="./app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
