@@ -2,9 +2,16 @@
 ### India's First Voice-Directed Multimodal Pediatric Triage Terminal for Rural Bharat
 *Built for the Scaler × Wispr Flow Hackathon 2026 (Round 2)*
 
+[![Live Web Terminal](https://img.shields.io/badge/Live_Demo-sidharthunni.github.io%2Fswasthyavaani-success.svg)](https://sidharthunni.github.io/swasthyavaani/)
 [![Zero Secret Keys](https://img.shields.io/badge/Zero_Secret_Keys-Ready_Out_of_Box-brightgreen.svg)](#quick-start)
 [![Docker Ready](https://img.shields.io/badge/Docker-One_Command_Start-blue.svg)](#docker-quickstart)
 [![Standards Compliant](https://img.shields.io/badge/ABDM-FHIR_R4_Compliant-orange.svg)](#ayushman-bharat-abdm-compliance)
+
+---
+
+### 🌐 Live Interactive Terminal
+Experience the live web app in your browser (no installation required):  
+👉 **[https://sidharthunni.github.io/swasthyavaani/](https://sidharthunni.github.io/swasthyavaani/)**
 
 ---
 
@@ -26,7 +33,7 @@ SwasthyaVaani starts cleanly out of the box without requiring any API keys. It i
 ### Option A: Docker (Recommended)
 ```bash
 # Clone the repository
-git clone https://github.com/your-team/swasthyavaani.git
+git clone https://github.com/sidharthunni/swasthyavaani.git
 cd swasthyavaani
 
 # Start with one command
