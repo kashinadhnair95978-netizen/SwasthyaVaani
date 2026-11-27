@@ -94,8 +94,8 @@ GitHub Repository: https://github.com/sidharthunni/swasthyavaani
 Live Demo Terminal: https://sidharthunni.github.io/swasthyavaani/
 Pitch Deck: https://github.com/sidharthunni/swasthyavaani/blob/main/README.md
 
-Team:
-- Sidharth Unni (Lead)
+Co-Founders:
+- Sidharth Unni
 - Karthikeya Chowdary Mannam
 - Kashinadh Nair
 ```

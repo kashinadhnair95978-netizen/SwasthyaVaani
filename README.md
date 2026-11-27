@@ -121,6 +121,7 @@ SwasthyaVaani generates verified **HL7 FHIR R4 Document Bundles** containing:
 
 ---
 
-## 👥 Team
-- **Team Lead:** Sidharth Unni (`sidharthunni45@gmail.com`)
-- **Teammates:** Karthikeya Chowdary Mannam, Kashinadh Nair
+## 👥 Co-Founders
+- **Sidharth Unni** (`sidharthunni45@gmail.com`) — Co-Founder
+- **Karthikeya Chowdary Mannam** — Co-Founder
+- **Kashinadh Nair** — Co-Founder

@@ -128,9 +128,9 @@ def build_pdf(filename="SwasthyaVaani_Pitch_Deck.pdf"):
             Paragraph("<b>Users:</b> 1.4M ASHA / ANMs", body_style)
         ],
         [
-            Paragraph("<b>Team Lead:</b> Sidharth Unni", body_style),
-            Paragraph("<b>Members:</b> Karthikeya, Kashinadh", body_style),
-            Paragraph("<b>Zero Secret Keys:</b> Ready Out-of-Box", body_style)
+            Paragraph("<b>Co-Founders:</b> Sidharth Unni, Karthikeya Chowdary, Kashinadh Nair", body_style),
+            Paragraph("<b>Zero Secret Keys:</b> Ready Out-of-Box", body_style),
+            Paragraph("<b>National Stack:</b> ABDM FHIR R4", body_style)
         ]
     ]
     t_meta = Table(meta_data, colWidths=[172, 172, 172])
