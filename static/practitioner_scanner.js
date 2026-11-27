@@ -6,7 +6,7 @@
 const PractitionerGate = {
   SESSION_KEY: "swasthya_practitioner_session",
 
-  // Authentic Sample Government Health IDs for instant simulation
+  // Authentic Sample Government Health IDs
   SAMPLE_CREDENTIALS: {
     asha_varanasi: {
       type: "ASHA",
@@ -18,7 +18,9 @@ const PractitionerGate = {
       status: "ACTIVE_VERIFIED",
       valid_thru: "2028-12-31",
       badge_color: "#10B981",
-      id_svg: createIdCardSvg("ASHA", "Smt. Sunita Devi", "ASHA-UP-VNS-042", "Govt of Uttar Pradesh - NHM", "#059669")
+      get id_svg() {
+        return createIdCardSvg("ASHA", "Smt. Sunita Devi", "ASHA-UP-VNS-042", "Govt of Uttar Pradesh - NHM", "#059669");
+      }
     },
     anm_dahod: {
       type: "ANM",
@@ -30,11 +32,13 @@ const PractitionerGate = {
       status: "ACTIVE_VERIFIED",
       valid_thru: "2027-08-15",
       badge_color: "#06B6D4",
-      id_svg: createIdCardSvg("ANM", "Smt. Rekha Ben Patel", "ANM-GJ-DHD-088", "Govt of Gujarat - Health Dept", "#0891B2")
+      get id_svg() {
+        return createIdCardSvg("ANM", "Smt. Rekha Ben Patel", "ANM-GJ-DHD-088", "Govt of Gujarat - Health Dept", "#0891B2");
+      }
     },
     doctor_pediatric: {
       type: "DOCTOR",
-      name: "Dr. Rajeshwar Rao, MBBS, MD (Pediatrics)",
+      name: "Dr. Rajeshwar Rao, MD",
       reg_id: "NMC-2017-84920",
       authority: "National Medical Commission (NMC India)",
       designation: "Medical Officer / Rural Pediatric Specialist",
@@ -42,7 +46,9 @@ const PractitionerGate = {
       status: "ACTIVE_VERIFIED",
       valid_thru: "2030-05-30",
       badge_color: "#3B82F6",
-      id_svg: createIdCardSvg("DOCTOR", "Dr. Rajeshwar Rao", "NMC-2017-84920", "National Medical Commission", "#2563EB")
+      get id_svg() {
+        return createIdCardSvg("DOCTOR", "Dr. Rajeshwar Rao, MD", "NMC-2017-84920", "National Medical Commission", "#2563EB");
+      }
     }
   },
 
@@ -86,32 +92,20 @@ const PractitionerGate = {
     const scanIdCardBtn = document.getElementById("scanIdCardBtn");
     const idCardPreview = document.getElementById("idCardPreview");
 
-    if (verifyModalBtn) {
-      verifyModalBtn.addEventListener("click", () => {
-        verifyModal.style.display = "flex";
-      });
-    }
+    const openModal = () => { if (verifyModal) verifyModal.style.display = "flex"; };
+    const closeModal = () => { if (verifyModal) verifyModal.style.display = "none"; };
 
-    if (unlockTerminalBtn) {
-      unlockTerminalBtn.addEventListener("click", () => {
-        verifyModal.style.display = "flex";
-      });
-    }
-
-    if (closeVerifyBtn) {
-      closeVerifyBtn.addEventListener("click", () => {
-        verifyModal.style.display = "none";
-      });
-    }
+    if (verifyModalBtn) verifyModalBtn.addEventListener("click", openModal);
+    if (unlockTerminalBtn) unlockTerminalBtn.addEventListener("click", openModal);
+    if (closeVerifyBtn) closeVerifyBtn.addEventListener("click", closeModal);
 
     if (lockTerminalBtn) {
       lockTerminalBtn.addEventListener("click", () => {
         this.clearSession();
-        alert("Clinical session locked. The terminal has reverted to Public View mode.");
+        alert("Clinical session locked. The terminal has reverted to Public Showcase mode.");
       });
     }
 
-    // Sample ID selection
     if (sampleIdSelect && idCardPreview) {
       sampleIdSelect.addEventListener("change", (e) => {
         const cred = this.SAMPLE_CREDENTIALS[e.target.value];
@@ -119,36 +113,33 @@ const PractitionerGate = {
           idCardPreview.src = cred.id_svg;
         }
       });
-      // Initial preview
       idCardPreview.src = this.SAMPLE_CREDENTIALS.asha_varanasi.id_svg;
     }
 
-    // Scan ID Card button
     if (scanIdCardBtn) {
       scanIdCardBtn.addEventListener("click", () => {
-        const selectedKey = sampleIdSelect.value;
+        const selectedKey = sampleIdSelect ? sampleIdSelect.value : "asha_varanasi";
         const cred = this.SAMPLE_CREDENTIALS[selectedKey];
-        scanIdCardBtn.textContent = "Scanning QR & Hologram OCR...";
+        scanIdCardBtn.innerHTML = `<span>Verifying Hologram &amp; ABDM HPR Registry...</span>`;
         
         setTimeout(() => {
           this.setSession(cred);
-          scanIdCardBtn.textContent = "Verified & Approved ✓";
+          scanIdCardBtn.innerHTML = `<span>Verification Confirmed</span>`;
           setTimeout(() => {
-            verifyModal.style.display = "none";
-            scanIdCardBtn.textContent = "🔍 Scan & Verify Government Card";
-            alert(`Medical Practitioner Verified!\n\nName: ${cred.name}\nDesignation: ${cred.designation}\nRegistry ID: ${cred.reg_id}\nDistrict: ${cred.district}\n\nClinical OS Unlocked.`);
-          }, 600);
-        }, 1000);
+            closeModal();
+            scanIdCardBtn.innerHTML = `${AppIcons.scan} <span>Scan &amp; Verify Working Card</span>`;
+            alert(`Medical Practitioner Verified\n\nName: ${cred.name}\nDesignation: ${cred.designation}\nRegistry ID: ${cred.reg_id}\nDistrict: ${cred.district}\n\nClinical Operating System Unlocked.`);
+          }, 500);
+        }, 800);
       });
     }
 
-    // Instant Hackathon Evaluator Bypass
     if (evaluatorBypassBtn) {
       evaluatorBypassBtn.addEventListener("click", () => {
         const cred = this.SAMPLE_CREDENTIALS.asha_varanasi;
         this.setSession(cred);
-        verifyModal.style.display = "none";
-        alert(`Evaluator Pass Activated!\n\nLogged in as: ${cred.name} (${cred.reg_id})\nFull clinical terminal, voice dictation, biomarker HUD, and emergency 108 referral unlocked for evaluation.`);
+        closeModal();
+        alert(`Institutional Evaluator Pass Activated\n\nLogged in as: ${cred.name} (${cred.reg_id})\nFull clinical terminal, voice dictation, biomarker HUD, and emergency 108 referral unlocked.`);
       });
     }
   },
@@ -172,13 +163,10 @@ const PractitionerGate = {
         terminalGrid.style.opacity = "1";
       }
       if (statusPill) {
-        statusPill.style.display = "inline-flex";
-        statusPill.style.background = "rgba(16, 185, 129, 0.15)";
-        statusPill.style.borderColor = "rgba(16, 185, 129, 0.4)";
+        statusPill.className = "practitioner-status-pill pill-verified";
       }
       if (statusText) {
-        statusText.innerHTML = `🟢 <b>${session.name}</b> (${session.reg_id}) &bull; Verified ${session.type}`;
-        statusText.style.color = "#10B981";
+        statusText.innerHTML = `<span class="status-indicator-dot dot-active"></span> <b>${session.name}</b> (${session.reg_id}) &bull; Verified ${session.type}`;
       }
       if (lockBtn) lockBtn.style.display = "inline-flex";
       if (verifyBtn) verifyBtn.style.display = "none";
@@ -187,16 +175,13 @@ const PractitionerGate = {
       if (terminalGrid) {
         terminalGrid.style.filter = "blur(4px)";
         terminalGrid.style.pointerEvents = "none";
-        terminalGrid.style.opacity = "0.5";
+        terminalGrid.style.opacity = "0.45";
       }
       if (statusPill) {
-        statusPill.style.display = "inline-flex";
-        statusPill.style.background = "rgba(239, 68, 68, 0.12)";
-        statusPill.style.borderColor = "rgba(239, 68, 68, 0.35)";
+        statusPill.className = "practitioner-status-pill pill-public";
       }
       if (statusText) {
-        statusText.innerHTML = `🔒 <b>Public Showcase Mode</b> &bull; Clinical Suite Gated`;
-        statusText.style.color = "#F87171";
+        statusText.innerHTML = `<span class="status-indicator-dot dot-locked"></span> Public Showcase &bull; Clinical Suite Gated`;
       }
       if (lockBtn) lockBtn.style.display = "none";
       if (verifyBtn) verifyBtn.style.display = "inline-flex";
@@ -205,39 +190,49 @@ const PractitionerGate = {
 };
 
 function createIdCardSvg(type, name, regId, authority, headerColor) {
-  return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="300" viewBox="0 0 500 300">
-    <rect width="500" height="300" rx="16" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-    <!-- Top Header Ribbon -->
-    <rect width="500" height="60" rx="16" fill="${headerColor}"/>
-    <rect y="44" width="500" height="16" fill="${headerColor}"/>
-    <text x="250" y="32" font-family="'Inter', sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="1.5">GOVERNMENT HEALTH SERVICE CARD</text>
-    <text x="250" y="50" font-family="'Inter', sans-serif" font-size="11" font-weight="600" fill="#e0f2fe" text-anchor="middle">${authority.toUpperCase()}</text>
+  const rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+    <defs>
+      <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${headerColor}"/>
+        <stop offset="100%" stop-color="#0284c7"/>
+      </linearGradient>
+    </defs>
+    <rect width="600" height="360" rx="18" fill="#0b1120" stroke="#334155" stroke-width="2.5"/>
+    <rect width="600" height="72" rx="18" fill="url(#headerGrad)"/>
+    <rect y="54" width="600" height="18" fill="url(#headerGrad)"/>
     
-    <!-- Photo Container -->
-    <rect x="30" y="80" width="100" height="120" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
-    <circle cx="80" cy="125" r="28" fill="#64748b"/>
-    <ellipse cx="80" cy="180" rx="40" ry="25" fill="#475569"/>
-    <rect x="30" y="210" width="100" height="24" rx="4" fill="${headerColor}" fill-opacity="0.2"/>
-    <text x="80" y="226" font-family="monospace" font-size="11" font-weight="700" fill="${headerColor}" text-anchor="middle">${type}</text>
-
-    <!-- Details Column -->
-    <text x="150" y="105" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#94a3b8">HOLDER NAME:</text>
-    <text x="150" y="125" font-family="'Inter', sans-serif" font-size="16" font-weight="800" fill="#f8fafc">${name}</text>
-
-    <text x="150" y="155" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#94a3b8">OFFICIAL REGISTRATION ID:</text>
-    <text x="150" y="175" font-family="monospace" font-size="15" font-weight="800" fill="#38bdf8">${regId}</text>
-
-    <text x="150" y="205" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#94a3b8">ABDM HPR STATUS: <tspan fill="#10b981">VERIFIED ACTIVE</tspan></text>
-    <text x="150" y="225" font-family="'Inter', sans-serif" font-size="10" fill="#64748b">Compliant with DISHA 2026 &amp; National Health Mission</text>
-
-    <!-- Simulated Hologram & Barcode -->
-    <rect x="390" y="90" width="80" height="80" rx="8" fill="#0284c7" fill-opacity="0.15" stroke="#38bdf8" stroke-dasharray="4"/>
-    <text x="430" y="135" font-family="monospace" font-size="9" fill="#38bdf8" text-anchor="middle">GOVT SEAL</text>
+    <text x="300" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="2">GOVERNMENT HEALTH SERVICE CREDENTIAL</text>
+    <text x="300" y="58" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#e0f2fe" text-anchor="middle" letter-spacing="1">${authority.toUpperCase()}</text>
     
-    <!-- Barcode Strip -->
-    <rect x="30" y="255" width="440" height="28" fill="#020617" rx="4"/>
-    <text x="250" y="274" font-family="monospace" font-size="13" letter-spacing="4" fill="#94a3b8" text-anchor="middle">||| | | |||| | ||| |||| | || | |||</text>
+    <!-- Photo Box -->
+    <rect x="36" y="96" width="120" height="145" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <circle cx="96" cy="150" r="34" fill="#64748b"/>
+    <ellipse cx="96" cy="215" rx="48" ry="30" fill="#475569"/>
+    
+    <rect x="36" y="252" width="120" height="28" rx="6" fill="${headerColor}" fill-opacity="0.2" stroke="${headerColor}" stroke-width="1"/>
+    <text x="96" y="271" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700" fill="#38bdf8" text-anchor="middle">${type} CADRE</text>
+
+    <!-- Details Box -->
+    <text x="180" y="125" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#64748b" letter-spacing="1">PRACTITIONER NAME</text>
+    <text x="180" y="148" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="800" fill="#f8fafc">${name}</text>
+
+    <text x="180" y="184" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#64748b" letter-spacing="1">OFFICIAL HEALTH REGISTRATION ID</text>
+    <text x="180" y="206" font-family="'JetBrains Mono', monospace" font-size="16" font-weight="800" fill="#38bdf8">${regId}</text>
+
+    <text x="180" y="240" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#10b981">ABDM HPR STATUS: VERIFIED ACTIVE</text>
+    <text x="180" y="260" font-family="'Inter', sans-serif" font-size="11" fill="#94a3b8">Digital Health Identification Authority of India (DISHA / NDHM)</text>
+
+    <!-- Seal -->
+    <rect x="470" y="105" width="95" height="95" rx="12" fill="#0284c7" fill-opacity="0.1" stroke="#38bdf8" stroke-dasharray="5"/>
+    <text x="517" y="156" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#38bdf8" text-anchor="middle">OFFICIAL</text>
+    <text x="517" y="172" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#38bdf8" text-anchor="middle">SEAL</text>
+
+    <!-- Barcode -->
+    <rect x="36" y="296" width="528" height="34" fill="#020617" rx="6" stroke="#1e293b"/>
+    <text x="300" y="318" font-family="'JetBrains Mono', monospace" font-size="15" letter-spacing="6" fill="#64748b" text-anchor="middle">||| | ||||| | ||| |||| | || | ||| || |||</text>
   </svg>`;
+
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(rawSvg);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

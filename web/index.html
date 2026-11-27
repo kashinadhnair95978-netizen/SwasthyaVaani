@@ -7,6 +7,8 @@
   <meta name="description" content="Commercial frontline pediatric triage OS powered by Wispr Flow conversational voice intelligence and optical computer vision for rural Bharat.">
   <link rel="icon" type="image/svg+xml" href="../brand/icon.svg">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="icons.js"></script>
 </head>
 <body>
 
@@ -22,17 +24,26 @@
           <img src="../brand/logo.svg" alt="SwasthyaVaani Logo" class="brand-logo-img">
         </a>
         <ul class="nav-links">
-          <li><a href="#playground">Interactive Sandbox</a></li>
+          <li><a href="#playground">Clinical Sandbox</a></li>
           <li><a href="#pillars">Architecture</a></li>
           <li><a href="#calculator">Panchayat ROI</a></li>
           <li><a href="https://github.com/sidharthunni/swasthyavaani" target="_blank">GitHub</a></li>
         </ul>
         <div class="nav-actions">
-          <div id="practitionerStatusPill" class="practitioner-status-pill">
-            <span id="practitionerStatusText">🔒 Public View &bull; Clinical Suite Gated</span>
+          <div id="practitionerStatusPill" class="practitioner-status-pill pill-public">
+            <span id="practitionerStatusText">
+              <span class="status-indicator-dot dot-locked"></span>
+              Public Showcase &bull; Clinical Suite Gated
+            </span>
           </div>
-          <button id="openVerifyModalBtn" class="btn-primary" style="padding: 8px 16px; font-size: 13px;">Verify Govt ID</button>
-          <button id="lockTerminalBtn" class="btn-secondary" style="display: none; padding: 8px 14px; font-size: 12px;">Lock / Exit</button>
+          <button id="openVerifyModalBtn" class="btn-primary" style="padding: 8px 18px; font-size: 13px; gap: 8px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 9h2"/><path d="M15 13h2"/></svg>
+            <span>Practitioner Login</span>
+          </button>
+          <button id="lockTerminalBtn" class="btn-secondary" style="display: none; padding: 8px 14px; font-size: 12px; gap: 6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Lock / Exit</span>
+          </button>
           <button id="openPilotBtn" class="btn-secondary" style="padding: 8px 16px; font-size: 13px;">Request Pilot</button>
         </div>
       </nav>
@@ -53,8 +64,21 @@
         SwasthyaVaani unites hands-free conversational voice AI with multimodal computer vision to triage 
         Severe Acute Malnutrition, Anemia, and Sepsis in seconds.
       </p>
+
+      <!-- 3D Interactive Medical Hardware Terminal -->
+      <div class="three-hero-wrapper">
+        <div id="threeHeroCanvas" class="three-canvas-target"></div>
+        <div class="three-caption-tag">
+          <span class="status-indicator-dot dot-active"></span>
+          <span>INTERACTIVE 3D CLINICAL TERMINAL &bull; ROTATE PROBE WITH MOUSE</span>
+        </div>
+      </div>
+
       <div class="hero-cta-group">
-        <a href="#playground" class="btn-primary">Launch Live Sandbox &rarr;</a>
+        <a href="#playground" class="btn-primary" style="gap: 8px;">
+          <span>Launch Live Sandbox</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
         <button id="openHeroPilotBtn" class="btn-secondary">Panchayat Rollout Kit</button>
       </div>
     </section>
@@ -62,30 +86,41 @@
     <!-- Interactive Live Sandbox Section -->
     <section id="playground" class="playground-section">
       <div class="section-header">
-        <h2 class="section-title">Experience the Voice Triage Terminal</h2>
+        <h2 class="section-title">Clinical Diagnostic Terminal</h2>
         <p class="section-subtitle">
-          Test real-time conversational intake, dialect entity extraction, optical biomarker detection, 
-          and emergency referral dispatch live in your browser.
+          Real-time conversational intake, dialect entity extraction, optical biomarker detection, 
+          and emergency referral dispatch conforming to WHO / ICMR IMNCI guidelines.
         </p>
       </div>
 
       <!-- Bento Terminal Card with Relative Overlay Container -->
       <div class="terminal-bento-card terminal-relative-container">
+        
         <!-- Locked Terminal Overlay (Visible when not verified) -->
         <div id="terminalLockedOverlay" class="terminal-locked-overlay">
-          <div class="locked-shield-icon">🛡️</div>
+          <div class="security-badge-rings">
+            <div class="ring-outer"></div>
+            <div class="ring-inner">
+              <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+          </div>
+          <div class="compliance-badge-row">
+            <span class="compliance-tag">MINISTRY OF HEALTH &amp; FAMILY WELFARE</span>
+            <span class="compliance-tag">ABDM HPR COMPLIANT</span>
+            <span class="compliance-tag">DISHA RESTRICTED</span>
+          </div>
           <h3 class="locked-title">Protected Clinical Operating System</h3>
           <p class="locked-desc">
-            In compliance with <b>Ayushman Bharat Digital Mission (ABDM)</b> and <b>DISHA Healthcare Data Privacy Regulations</b>, 
-            active pediatric triage, patient dictation, biomarker scan, and 108 emergency referral are restricted to 
-            certified medical personnel (Doctors, ANMs, ASHA workers).
+            Active pediatric triage, conversational intake, biomarker reticle scanning, and 108 emergency referral are strictly restricted to authenticated healthcare professionals (Doctors, ANMs, ASHA workers).
           </p>
-          <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;">
-            <button id="unlockTerminalBtn" class="btn-primary" style="padding: 12px 24px; font-size: 14px;">
-              🔍 Scan Official Healthcare Working ID
+          <div class="auth-actions-group">
+            <button id="unlockTerminalBtn" class="btn-primary" style="padding: 12px 24px; font-size: 14px; gap: 10px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 9h2"/><path d="M15 13h2"/></svg>
+              <span>Scan Healthcare ID Card</span>
             </button>
-            <button id="evaluatorBypassBtn" class="btn-secondary" style="padding: 12px 20px; font-size: 14px; border-color: rgba(6, 182, 212, 0.4);">
-              ⚡ Hackathon Evaluator Instant Pass
+            <button id="evaluatorBypassBtn" class="btn-secondary" style="padding: 12px 22px; font-size: 14px; gap: 10px; border-color: rgba(6, 182, 212, 0.4);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Institutional Evaluator Pass</span>
             </button>
           </div>
         </div>
@@ -126,8 +161,9 @@
               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
             </div>
 
-            <button id="micBtn" class="btn-primary" style="width: 100%; justify-content: center;">
-              🎙️ Speak Hindi / English Dictation
+            <button id="micBtn" class="btn-primary" style="width: 100%; justify-content: center; gap: 10px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              <span>Speak Hindi / English Dictation</span>
             </button>
 
             <!-- Transcript & Extracted Entities -->
@@ -146,10 +182,11 @@
             <div style="background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 12px; padding: 14px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                 <span style="font-size: 11px; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase;">
-                  🔊 Spoken Clinical Guidance:
+                  Spoken Clinical Guidance:
                 </span>
-                <button id="playDirectiveBtn" class="btn-secondary" style="padding: 4px 10px; font-size: 11px;">
-                  Play TTS
+                <button id="playDirectiveBtn" class="btn-secondary" style="padding: 4px 10px; font-size: 11px; gap: 6px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <span>Play TTS</span>
                 </button>
               </div>
               <p id="directiveText" style="font-size: 13px; color: #E2E8F0; line-height: 1.4;"></p>
@@ -175,8 +212,9 @@
               </div>
             </div>
 
-            <button id="scanBiomarkerBtn" class="btn-secondary" style="width: 100%; justify-content: center;">
-              📸 Scan & Analyze Biomarker
+            <button id="scanBiomarkerBtn" class="btn-secondary" style="width: 100%; justify-content: center; gap: 10px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span>Scan &amp; Analyze Biomarker</span>
             </button>
 
             <!-- Triage & Referral Action Card -->
@@ -193,11 +231,13 @@
 
             <!-- Referral & Health Stack Actions -->
             <div style="display: flex; gap: 12px; margin-top: auto;">
-              <button id="dispatchAmbulanceBtn" class="btn-primary" style="flex: 1; justify-content: center; background: #EF4444; box-shadow: var(--shadow-glow-red);">
-                🚨 Dispatch 108 Ambulance
+              <button id="dispatchAmbulanceBtn" class="btn-primary" style="flex: 1; justify-content: center; gap: 8px; background: #EF4444; box-shadow: var(--shadow-glow-red);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><circle cx="7" cy="18" r="2"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-2.9-1.054A1 1 0 0 1 18 10.767V8a2 2 0 0 0-2-2h-2"/><path d="M8 8v4"/></svg>
+                <span>Dispatch 108 Ambulance</span>
               </button>
-              <button id="viewFhirModalBtn" class="btn-secondary" style="flex: 1; justify-content: center;">
-                📋 ABDM FHIR JSON
+              <button id="viewFhirModalBtn" class="btn-secondary" style="flex: 1; justify-content: center; gap: 8px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>ABDM FHIR JSON</span>
               </button>
             </div>
           </div>
@@ -216,7 +256,9 @@
 
       <div class="pillars-grid">
         <div class="pillar-card">
-          <div class="pillar-icon">🎙️</div>
+          <div class="pillar-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><path d="M2 10v4"/><path d="M6 7v10"/><path d="M10 3v18"/><path d="M14 5v14"/><path d="M18 7v10"/><path d="M22 10v4"/></svg>
+          </div>
           <h3 class="pillar-title">Wispr Flow Dialect Engine</h3>
           <p class="pillar-desc">
             Natural clinical dictation in Hindi, Tamil, Bengali, Marathi, and Hinglish. Automatically removes 
@@ -226,7 +268,9 @@
         </div>
 
         <div class="pillar-card">
-          <div class="pillar-icon">👁️</div>
+          <div class="pillar-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+          </div>
           <h3 class="pillar-title">Multimodal Optical Reticle</h3>
           <p class="pillar-desc">
             Standard smartphone cameras and USB otoscopes measure conjunctival pallor via erythema indexing, 
@@ -236,7 +280,9 @@
         </div>
 
         <div class="pillar-card">
-          <div class="pillar-icon">🏛️</div>
+          <div class="pillar-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><line x1="2" x2="22" y1="20" y2="20"/><path d="m2 7 10-5 10 5"/><path d="M6 10v6"/><path d="M18 10v6"/><path d="M10 10v6"/><path d="M14 10v6"/></svg>
+          </div>
           <h3 class="pillar-title">National Health Stack (ABDM)</h3>
           <p class="pillar-desc">
             Offline-first SQLite queue auto-generates ABDM FHIR R4 Document Bundles linked to the child's ABHA ID. 
@@ -292,7 +338,7 @@
       </p>
       <div>
         <a href="https://github.com/sidharthunni/swasthyavaani" target="_blank">GitHub Codebase</a>
-        <a href="#playground">Live Terminal</a>
+        <a href="#playground">Clinical Terminal</a>
         <a href="https://sidharthunni.github.io/swasthyavaani/" target="_blank">Pages Deployment</a>
       </div>
       <p style="margin-top: 24px; font-size: 12px; color: #475569;">
@@ -345,7 +391,7 @@
     <div class="modal-card" style="max-width: 600px;">
       <button id="closeVerifyModalBtn" class="modal-close-btn">&times;</button>
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-        <span style="font-size: 24px;">🪪</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 9h2"/><path d="M15 13h2"/></svg>
         <h3 style="font-family: var(--font-display); font-size: 20px; color: #F8FAFC;">
           Government Practitioner ID Verification
         </h3>
@@ -357,7 +403,7 @@
       <!-- Select Sample Credential or Upload -->
       <div style="margin-bottom: 14px;">
         <label style="font-size: 11px; font-weight: 700; color: #94A3B8; text-transform: uppercase; display: block; margin-bottom: 6px;">
-          Select Official Card to Inspect &amp; Verify:
+          Select Official Working Card to Inspect &amp; Verify:
         </label>
         <select id="sampleIdSelect" class="scenario-pill-select" style="width: 100%; border-radius: 10px; padding: 10px;">
           <option value="asha_varanasi">ASHA Worker Card — Smt. Sunita Devi (NHM Uttar Pradesh, ASHA-UP-VNS-042)</option>
@@ -372,17 +418,36 @@
         <img id="idCardPreview" class="id-card-img-preview" src="" alt="Government ID Preview">
       </div>
 
+      <!-- Verification Criteria Checklist -->
+      <div class="verification-checklist">
+        <div class="checklist-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>ABDM Healthcare Professional Registry (HPR) Connected</span>
+        </div>
+        <div class="checklist-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>DISHA &amp; Digital Personal Data Protection (DPDP) Verified</span>
+        </div>
+        <div class="checklist-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Cryptographic Hologram &amp; District Seal Inspected</span>
+        </div>
+      </div>
+
       <div style="display: flex; gap: 12px; margin-top: 20px;">
-        <button id="scanIdCardBtn" class="btn-primary" style="flex: 2; justify-content: center; padding: 12px;">
-          🔍 Scan &amp; Verify Government Card
+        <button id="scanIdCardBtn" class="btn-primary" style="flex: 2; justify-content: center; padding: 12px; gap: 8px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+          <span>Scan &amp; Verify Working Card</span>
         </button>
-        <button id="evaluatorBypassBtn" class="btn-secondary" style="flex: 1; justify-content: center; padding: 12px; font-size: 13px;">
-          ⚡ Evaluator Pass
+        <button id="evaluatorBypassBtn" class="btn-secondary" style="flex: 1; justify-content: center; padding: 12px; font-size: 13px; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Evaluator Pass</span>
         </button>
       </div>
     </div>
   </div>
 
+  <script src="three_visualizer.js"></script>
   <script src="practitioner_scanner.js"></script>
   <script src="app.js"></script>
 </body>

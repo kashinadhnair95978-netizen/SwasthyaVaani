@@ -51,19 +51,20 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   function createConjunctivaSvg(innerColor, vascularColor, text) {
-    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+    const rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
       <rect width="600" height="400" fill="#0f172a"/>
       <ellipse cx="300" cy="200" rx="190" ry="120" fill="#fde68a" opacity="0.3"/>
       <path d="M 130 200 Q 300 80 470 200 Q 300 320 130 200 Z" fill="#fff" stroke="#4b5563" stroke-width="3"/>
       <circle cx="300" cy="200" r="65" fill="#451a03"/>
       <circle cx="300" cy="200" r="28" fill="#000"/>
       <path d="M 160 215 Q 300 310 440 215 Q 300 270 160 215 Z" fill="${innerColor}" stroke="${vascularColor}" stroke-width="2"/>
-      <text x="300" y="360" font-family="monospace" font-size="16" font-weight="bold" fill="#f8fafc" text-anchor="middle">${text}</text>
+      <text x="300" y="360" font-family="'JetBrains Mono', monospace" font-size="16" font-weight="bold" fill="#f8fafc" text-anchor="middle">${text}</text>
     </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(rawSvg);
   }
 
   function createMuacSvg(colorZone, mm, text) {
-    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+    const rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
       <rect width="600" height="400" fill="#090d16"/>
       <path d="M 120 70 Q 220 190 240 340 L 360 340 Q 380 190 480 70 Z" fill="#78350f" opacity="0.4"/>
       <rect x="180" y="180" width="240" height="46" rx="6" fill="#fff" stroke="#1e293b" stroke-width="2"/>
@@ -71,22 +72,24 @@ document.addEventListener("DOMContentLoaded", () => {
       <rect x="260" y="180" width="40" height="46" fill="#f59e0b"/>
       <rect x="300" y="180" width="120" height="46" fill="#10b981"/>
       <rect x="235" y="175" width="20" height="56" fill="none" stroke="#000" stroke-width="4"/>
-      <text x="300" y="280" font-family="monospace" font-size="18" font-weight="bold" fill="#ef4444" text-anchor="middle">${mm} mm [${colorZone.toUpperCase()}]</text>
-      <text x="300" y="315" font-family="monospace" font-size="13" fill="#94a3b8" text-anchor="middle">${text}</text>
+      <text x="300" y="280" font-family="'JetBrains Mono', monospace" font-size="18" font-weight="bold" fill="#ef4444" text-anchor="middle">${mm} mm [${colorZone.toUpperCase()}]</text>
+      <text x="300" y="315" font-family="'JetBrains Mono', monospace" font-size="13" fill="#94a3b8" text-anchor="middle">${text}</text>
     </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(rawSvg);
   }
 
   function createRdtSvg(isPositive, text) {
-    return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+    const rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
       <rect width="600" height="400" fill="#090d16"/>
       <rect x="200" y="50" width="200" height="300" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="3"/>
       <circle cx="300" cy="95" r="20" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
       <rect x="275" y="140" width="50" height="140" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
       <line x1="280" y1="180" x2="320" y2="180" stroke="#ef4444" stroke-width="4"/>
-      <text x="265" y="185" font-family="monospace" font-size="12" fill="#475569">C</text>
-      ${isPositive ? '<line x1="280" y1="210" x2="320" y2="210" stroke="#dc2626" stroke-width="4"/><text x="265" y="215" font-family="monospace" font-size="12" fill="#ef4444">T</text>' : ''}
-      <text x="300" y="325" font-family="monospace" font-size="14" font-weight="bold" fill="#f8fafc" text-anchor="middle">${text}</text>
+      <text x="265" y="185" font-family="'JetBrains Mono', monospace" font-size="12" fill="#475569">C</text>
+      ${isPositive ? '<line x1="280" y1="210" x2="320" y2="210" stroke="#dc2626" stroke-width="4"/><text x="265" y="215" font-family="\'JetBrains Mono\', monospace" font-size="12" fill="#ef4444">T</text>' : ''}
+      <text x="300" y="325" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="bold" fill="#f8fafc" text-anchor="middle">${text}</text>
     </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(rawSvg);
   }
 
   // Pre-loaded Scenarios
