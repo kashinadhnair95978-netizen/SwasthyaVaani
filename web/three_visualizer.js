@@ -41,6 +41,7 @@ class MedicalDevice3D {
     this.statusLeds = [];
     this.beamBeads = [];
     this.beamBeadGeo = null;
+    this.particles = null;
 
     this.resources = [];
     this.bound = {};
@@ -116,6 +117,7 @@ class MedicalDevice3D {
 
     this.addLighting();
     this.buildStage();
+    this.buildParticles();
     this.buildDevice();
     this.buildBeam();
     this.bindListeners();
@@ -647,6 +649,33 @@ class MedicalDevice3D {
     }
   }
 
+  buildParticles() {
+    const count = 90;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const seedA = Math.sin((i + 1) * 12.9898) * 43758.5453;
+      const seedB = Math.sin((i + 1) * 78.233) * 12345.6789;
+      const seedC = Math.sin((i + 1) * 39.425) * 9876.5432;
+      positions[i * 3] = ((seedA - Math.floor(seedA)) - 0.5) * 8.2;
+      positions[i * 3 + 1] = ((seedB - Math.floor(seedB)) - 0.5) * 4.6;
+      positions[i * 3 + 2] = ((seedC - Math.floor(seedC)) - 0.5) * 3.4 - 0.6;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const material = new THREE.PointsMaterial({
+      color: 0xf5f5f7,
+      size: 0.035,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.14,
+      depthWrite: false
+    });
+    this.particles = new THREE.Points(geometry, material);
+    this.scene.add(this.particles);
+    this.track(geometry, material);
+  }
+
   bindListeners() {
     this.bound.mousemove = (event) => this.onPointerMove(event.clientX, event.clientY);
     this.bound.mouseleave = () => this.onPointerLeave();
@@ -868,6 +897,10 @@ class MedicalDevice3D {
 
     if (this.reduceMotion) {
       this.deviceGroup.position.y = 0.05;
+      if (this.particles) {
+        this.particles.rotation.set(0, 0, 0);
+        this.particles.material.opacity = 0.12;
+      }
       this.probeArm.rotation.z = -0.42;
       this.probeHead.rotation.y = 0;
       this.probeHead.rotation.z = 0;
@@ -899,6 +932,11 @@ class MedicalDevice3D {
       this.scanArc.rotation.z = time * 0.55;
 
       const scan = 0.5 + 0.5 * Math.sin(time * 1.05 - 0.8);
+      if (this.particles) {
+        this.particles.rotation.y = time * 0.035;
+        this.particles.rotation.x = Math.sin(time * 0.12) * 0.01;
+        this.particles.material.opacity = 0.1 + scan * 0.05 + boost * 0.08;
+      }
       this.responseRing.material.opacity = 0.08 + scan * 0.22 + boost * 0.2;
       const ringScale = 1 + scan * 0.06 + boost * 0.09;
       this.responseRing.scale.set(ringScale, ringScale, 1);
@@ -997,6 +1035,7 @@ class MedicalDevice3D {
     this.renderer = null;
     this.stage = null;
     this.deviceGroup = null;
+    this.particles = null;
   }
 }
 

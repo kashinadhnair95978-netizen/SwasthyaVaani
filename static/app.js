@@ -12,15 +12,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const entityPills = document.getElementById("entityPills");
   const directiveText = document.getElementById("directiveText");
   const playDirectiveBtn = document.getElementById("playDirectiveBtn");
+  const caseContextCard = document.querySelector(".case-context-card");
+  const activePatientName = document.getElementById("activePatientName");
+  const activePatientMeta = document.getElementById("activePatientMeta");
 
+  const hudViewscreen = document.querySelector(".hud-viewscreen");
   const hudTargetImg = document.getElementById("hudTargetImg");
   const hudTelemetry = document.getElementById("hudTelemetry");
   const scanBiomarkerBtn = document.getElementById("scanBiomarkerBtn");
+  const scanStatus = document.getElementById("scanStatus");
 
   const triageBadge = document.getElementById("triageBadge");
   const triageAlertCard = document.getElementById("triageAlertCard");
   const triageTitle = document.getElementById("triageTitle");
   const riskScore = document.getElementById("riskScore");
+  const riskMeterFill = document.getElementById("riskMeterFill");
   const triageActionsList = document.getElementById("triageActionsList");
   const dispatchAmbulanceBtn = document.getElementById("dispatchAmbulanceBtn");
   const viewFhirModalBtn = document.getElementById("viewFhirModalBtn");
@@ -178,9 +184,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeCase = scenarios.case_1;
   let isRecording = false;
 
-  function loadCase(caseKey) {
+  function loadCase(caseKey, animate = false) {
     activeCase = scenarios[caseKey];
     if (!activeCase) return;
+
+    if (activePatientName) activePatientName.textContent = activeCase.patient;
+    if (activePatientMeta) {
+      activePatientMeta.textContent = `Guardian: ${activeCase.guardian} • Worker: ${activeCase.worker} • ${activeCase.panchayat}`;
+    }
 
     transcriptBox.innerHTML = `<span class="filler-strike">Um,</span> "${activeCase.cleaned}"`;
     entityPills.innerHTML = activeCase.entities.map(e => `<span class="entity-tag ${e.type}">${e.label}</span>`).join("");
@@ -189,16 +200,35 @@ document.addEventListener("DOMContentLoaded", () => {
     hudTargetImg.src = sampleImages[activeCase.scan_type];
     hudTelemetry.textContent = activeCase.telemetry;
 
+    const isUrgent = activeCase.triage_severity === "RED_URGENT";
     triageBadge.textContent = activeCase.triage_severity.replace("_", " ");
-    triageBadge.className = `status-badge ${activeCase.triage_severity === 'RED_URGENT' ? 'badge-urgent' : 'badge-live'}`;
+    triageBadge.className = `status-badge ${isUrgent ? 'badge-urgent' : 'badge-live'}`;
+    triageAlertCard.classList.toggle("is-urgent", isUrgent);
+    triageAlertCard.classList.toggle("is-priority", !isUrgent);
     triageTitle.textContent = activeCase.triage_title;
     riskScore.textContent = `RISK: ${activeCase.risk_score}`;
-    triageActionsList.innerHTML = activeCase.actions.map(a => `<li><i>✓</i> <span>${a}</span></li>`).join("");
+
+    if (riskMeterFill) {
+      const numericRisk = parseInt(activeCase.risk_score, 10);
+      riskMeterFill.style.width = `${Math.max(0, Math.min(100, Number.isFinite(numericRisk) ? numericRisk : 0))}%`;
+    }
+
+    triageActionsList.innerHTML = activeCase.actions.map(a => `<li><i aria-hidden="true">✓</i> <span>${a}</span></li>`).join("");
+
+    if (animate) {
+      const refreshTargets = [caseContextCard, triageAlertCard].filter(Boolean);
+      refreshTargets.forEach((el) => el.classList.add("is-refreshing"));
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          refreshTargets.forEach((el) => el.classList.remove("is-refreshing"));
+        });
+      });
+    }
   }
 
   // Switch Case
   scenarioSelector.addEventListener("change", (e) => {
-    loadCase(e.target.value);
+    loadCase(e.target.value, true);
   });
 
   function checkPractitionerAccess() {
@@ -214,6 +244,8 @@ document.addEventListener("DOMContentLoaded", () => {
   micBtn.addEventListener("click", () => {
     if (!checkPractitionerAccess()) return;
     isRecording = !isRecording;
+    micBtn.setAttribute("aria-pressed", String(isRecording));
+    micStatus.classList.toggle("badge-recording", isRecording);
     if (isRecording) {
       micBtn.style.background = "#FF453A";
       micStatus.textContent = "Listening via Wispr Flow (speak Hindi/English)...";
@@ -255,10 +287,37 @@ document.addEventListener("DOMContentLoaded", () => {
   // Optical scan
   scanBiomarkerBtn.addEventListener("click", () => {
     if (!checkPractitionerAccess()) return;
+
+    if (scanBiomarkerBtn._statusTimer) clearTimeout(scanBiomarkerBtn._statusTimer);
+    if (scanBiomarkerBtn._clearTimer) clearTimeout(scanBiomarkerBtn._clearTimer);
+
     scanBiomarkerBtn.textContent = "Processing pixel histogram...";
-    setTimeout(() => {
+    scanBiomarkerBtn.classList.add("is-busy");
+    scanBiomarkerBtn.setAttribute("aria-busy", "true");
+    if (hudViewscreen) hudViewscreen.classList.add("is-scanning");
+    if (scanStatus) {
+      scanStatus.textContent = "Processing pixel histogram...";
+      scanStatus.classList.add("is-visible");
+      scanStatus.classList.remove("is-complete");
+    }
+
+    scanBiomarkerBtn._statusTimer = setTimeout(() => {
       scanBiomarkerBtn.textContent = "Scan & Analyze Biomarker";
+      scanBiomarkerBtn.classList.remove("is-busy");
+      scanBiomarkerBtn.removeAttribute("aria-busy");
+      if (hudViewscreen) hudViewscreen.classList.remove("is-scanning");
+      if (scanStatus) {
+        scanStatus.textContent = `Analysis complete · ${hudTelemetry.textContent}`;
+        scanStatus.classList.add("is-complete");
+      }
       alert(`Optical CV Analysis Complete:\n${hudTelemetry.textContent}`);
+
+      scanBiomarkerBtn._clearTimer = setTimeout(() => {
+        if (scanStatus) {
+          scanStatus.textContent = "";
+          scanStatus.classList.remove("is-visible", "is-complete");
+        }
+      }, 2400);
     }, 600);
   });
 
@@ -324,9 +383,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
   closeModalBtn.addEventListener("click", () => { fhirModal.style.display = "none"; });
   copyFhirBtn.addEventListener("click", () => {
-    navigator.clipboard.writeText(fhirJson.textContent);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      const pendingCopy = navigator.clipboard.writeText(fhirJson.textContent);
+      if (pendingCopy && typeof pendingCopy.catch === "function") pendingCopy.catch(() => {});
+    }
     copyFhirBtn.textContent = "Copied!";
     setTimeout(() => { copyFhirBtn.textContent = "Copy JSON"; }, 2000);
+  });
+
+  function setupModalDismiss(modal) {
+    if (!modal) return;
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) modal.style.display = "none";
+    });
+  }
+
+  setupModalDismiss(fhirModal);
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    [fhirModal, pilotModal].forEach((modal) => {
+      if (modal && getComputedStyle(modal).display === "flex") modal.style.display = "none";
+    });
   });
 
   // Panchayat Hub ROI Calculator
@@ -355,6 +432,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   closePilotModalBtn.addEventListener("click", () => { pilotModal.style.display = "none"; });
+  setupModalDismiss(pilotModal);
 
   pilotForm.addEventListener("submit", (e) => {
     e.preventDefault();

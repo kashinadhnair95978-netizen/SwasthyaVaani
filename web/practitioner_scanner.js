@@ -99,6 +99,15 @@ const PractitionerGate = {
     if (unlockTerminalBtn) unlockTerminalBtn.addEventListener("click", openModal);
     if (closeVerifyBtn) closeVerifyBtn.addEventListener("click", closeModal);
 
+    if (verifyModal) {
+      verifyModal.addEventListener("click", (event) => {
+        if (event.target === verifyModal) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && verifyModal.style.display === "flex") closeModal();
+      });
+    }
+
     if (lockTerminalBtn) {
       lockTerminalBtn.addEventListener("click", () => {
         this.clearSession();
@@ -120,14 +129,21 @@ const PractitionerGate = {
       scanIdCardBtn.addEventListener("click", () => {
         const selectedKey = sampleIdSelect ? sampleIdSelect.value : "asha_varanasi";
         const cred = this.SAMPLE_CREDENTIALS[selectedKey];
+        if (!cred) return;
         scanIdCardBtn.innerHTML = `<span>Verifying Hologram &amp; ABDM HPR Registry...</span>`;
-        
+        scanIdCardBtn.classList.add("is-busy");
+        scanIdCardBtn.setAttribute("aria-busy", "true");
+        if (idCardPreview) idCardPreview.classList.add("is-verifying");
+
         setTimeout(() => {
           this.setSession(cred);
           scanIdCardBtn.innerHTML = `<span>Verification Confirmed</span>`;
           setTimeout(() => {
             closeModal();
             scanIdCardBtn.innerHTML = `${AppIcons.scan} <span>Scan &amp; Verify Working Card</span>`;
+            scanIdCardBtn.classList.remove("is-busy");
+            scanIdCardBtn.removeAttribute("aria-busy");
+            if (idCardPreview) idCardPreview.classList.remove("is-verifying");
             alert(`Medical Practitioner Verified\n\nName: ${cred.name}\nDesignation: ${cred.designation}\nRegistry ID: ${cred.reg_id}\nDistrict: ${cred.district}\n\nClinical Operating System Unlocked.`);
           }, 500);
         }, 800);

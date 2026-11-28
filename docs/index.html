@@ -117,7 +117,7 @@
           </div>
           <div class="three-caption-tag">
             <span class="status-indicator-dot dot-active"></span>
-            <span>INTERACTIVE 3D CLINICAL TERMINAL &bull; DRAG TO ROTATE PROBE</span>
+            <span>INTERACTIVE 3D CLINICAL TERMINAL &bull; MOVE POINTER TO ROTATE PROBE</span>
           </div>
         </div>
 
@@ -190,7 +190,13 @@
             <div class="terminal-subpanel">
               <div class="panel-title">
                 <span>1. Hands-Free Voice Intake</span>
-                <span id="micStatus" class="status-badge badge-live">Wispr Flow Ready</span>
+                <span id="micStatus" class="status-badge badge-live" role="status">Wispr Flow Ready</span>
+              </div>
+
+              <div class="case-context-card" aria-label="Active patient">
+                <span class="case-context-eyebrow">Active Patient Record</span>
+                <strong id="activePatientName" class="case-context-name">Aarav Kumar (14 months)</strong>
+                <span id="activePatientMeta" class="case-context-meta">Guardian: Sunita Devi &bull; Worker: ASHA-UP-VNS-042 &bull; Chiraigaon GP, Varanasi</span>
               </div>
 
               <div class="waveform-box" id="waveform">
@@ -238,6 +244,7 @@
                 <div class="hud-reticle-overlay">
                   <div class="hud-reticle-box"></div>
                 </div>
+                <div id="scanStatus" class="scan-status" role="status" aria-live="polite"></div>
                 <div class="hud-telemetry-strip">
                   <span id="hudTelemetry">NORM-R: 0.354 | PALLOR: SEVERE</span>
                   <span>SPECTRAL CV v2.4</span>
@@ -255,6 +262,7 @@
                   <span id="triageBadge" class="status-badge badge-urgent">RED URGENT</span>
                 </div>
                 <div id="riskScore" class="risk-score">RISK: 94 / 100</div>
+                <div class="risk-meter" aria-hidden="true"><span id="riskMeterFill"></span></div>
                 <ul class="triage-actions-list" id="triageActionsList"></ul>
               </div>
 
@@ -381,10 +389,10 @@
 
   <!-- ABDM FHIR JSON Modal -->
   <div id="fhirModal" class="modal-overlay">
-    <div class="modal-card">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="fhirModalTitle">
       <button id="closeModalBtn" class="modal-close-btn" aria-label="Close">&times;</button>
       <span class="section-index">INTEROPERABILITY</span>
-      <h3>Ayushman Bharat Digital Mission (ABDM) FHIR R4 Bundle</h3>
+      <h3 id="fhirModalTitle">Ayushman Bharat Digital Mission (ABDM) FHIR R4 Bundle</h3>
       <p>Official HL7 FHIR Document Bundle for National Health Stack inter-operability.</p>
       <pre id="fhirJson" style="background: #000000; padding: 16px; border-radius: 10px; font-family: var(--font-mono); font-size: 11px; color: #F5F5F7; max-height: 320px; overflow-y: auto; border: 1px solid var(--border-subtle);"></pre>
       <div class="modal-actions">
@@ -395,10 +403,10 @@
 
   <!-- Pilot Request Modal -->
   <div id="pilotModal" class="modal-overlay">
-    <div class="modal-card">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pilotModalTitle">
       <button id="closePilotModalBtn" class="modal-close-btn" aria-label="Close">&times;</button>
       <span class="section-index">DEPLOYMENT</span>
-      <h3>Request State Health Pilot / Tender Evaluation</h3>
+      <h3 id="pilotModalTitle">Request State Health Pilot / Tender Evaluation</h3>
       <p>Deploy SwasthyaVaani across your district's Gram Panchayats with zero cloud vendor lock-in.</p>
       <form id="pilotForm" style="display: flex; flex-direction: column; gap: 14px;">
         <input type="text" placeholder="Official Full Name" required style="background: var(--bg-glass-input); border: 1px solid var(--border-subtle); padding: 12px; border-radius: 10px; color: #FFFFFF; font-family: inherit;">
@@ -412,10 +420,10 @@
 
   <!-- Practitioner Verification Modal -->
   <div id="verifyModal" class="modal-overlay">
-    <div class="modal-card modal-card-wide">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="verifyModalTitle">
       <button id="closeVerifyModalBtn" class="modal-close-btn" aria-label="Close">&times;</button>
       <span class="section-index">PRACTITIONER ACCESS</span>
-      <h3>Government Practitioner ID Verification</h3>
+      <h3 id="verifyModalTitle">Government Practitioner ID Verification</h3>
       <p>
         Scan or inspect your government-issued healthcare identification card (ASHA, ANM, or Medical Officer Registration) to unlock the live clinical triage terminal.
       </p>
