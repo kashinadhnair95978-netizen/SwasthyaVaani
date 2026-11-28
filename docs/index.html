@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SwasthyaVaani | Voice-First Multimodal Pediatric Triage OS</title>
   <meta name="description" content="Commercial frontline pediatric triage OS powered by Wispr Flow conversational voice intelligence and optical computer vision for rural Bharat.">
+  <script>
+    // Set the reveal state before first paint so enhanced entrances never flash.
+    if (!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("motion-ready");
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="brand/icon-mono.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

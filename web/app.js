@@ -362,6 +362,42 @@ document.addEventListener("DOMContentLoaded", () => {
     pilotModal.style.display = "none";
   });
 
+  // Coordinated entrance and scroll reveals — transform/opacity only, no layout shift.
+  function setupRevealMotion() {
+    const reveals = Array.from(document.querySelectorAll(".reveal"));
+    if (!reveals.length) return;
+
+    const reduceMotion = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      reveals.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const groupIndex = new Map();
+    reveals.forEach((el) => {
+      const parent = el.parentElement || document.body;
+      const index = groupIndex.get(parent) || 0;
+      groupIndex.set(parent, index + 1);
+      el.style.setProperty("--reveal-delay", `${Math.min(index * 70, 280)}ms`);
+    });
+
+    document.documentElement.classList.add("motion-ready");
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.06, rootMargin: "0px 0px -6% 0px" });
+
+    reveals.forEach((el) => observer.observe(el));
+  }
+
+  setupRevealMotion();
+
   // Responsive navigation (visual behaviour only)
   const navToggle = document.getElementById("navToggle");
   const navbar = document.querySelector(".navbar");

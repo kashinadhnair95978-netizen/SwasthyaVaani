@@ -11,7 +11,11 @@ const BASE_ROTATION_Y = -0.14;
 class MedicalDevice3D {
   constructor(containerId) {
     this.container = document.getElementById(containerId);
-    if (!this.container || typeof THREE === "undefined") return;
+    if (!this.container) return;
+    if (typeof THREE === "undefined") {
+      this.renderFallback();
+      return;
+    }
 
     this.scene = null;
     this.camera = null;
@@ -56,6 +60,8 @@ class MedicalDevice3D {
 
     this.startTime = performance.now();
     this.lastFrame = this.startTime;
+    this.scanBoost = 0;
+    this.scanBoostTarget = 0;
 
     this.upVec = new THREE.Vector3(0, 1, 0);
     this.tipLocal = new THREE.Vector3(0, 0, 0.16);
@@ -66,6 +72,15 @@ class MedicalDevice3D {
     this.init();
   }
 
+  renderFallback() {
+    this.container.innerHTML = `
+      <div class="three-fallback">
+        <strong>Clinical terminal preview</strong>
+        <span>Interactive 3D requires WebGL. The full diagnostic sandbox remains available below.</span>
+      </div>`;
+    this.container.__medicalDevice3D = null;
+  }
+
   init() {
     const width = this.container.clientWidth || 600;
     const height = this.container.clientHeight || 380;
@@ -73,16 +88,23 @@ class MedicalDevice3D {
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(0x000000, 5.5, 13);
 
-    this.camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    this.camera.position.set(0, 0.75, 6.2);
+    this.camera = new THREE.PerspectiveCamera(37, width / height, 0.1, 100);
+    this.camera.position.set(0, 0.68, 6.3);
     this.camera.lookAt(0, 0, 0);
 
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance"
-    });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    try {
+      this.renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance"
+      });
+    } catch (error) {
+      this.renderFallback();
+      return;
+    }
+
+    const pixelLimit = width < 700 ? 1.5 : 2;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelLimit));
     this.renderer.setSize(width, height);
     this.renderer.setClearColor(0x000000, 0);
     if (THREE.sRGBEncoding) this.renderer.outputEncoding = THREE.sRGBEncoding;
@@ -109,16 +131,16 @@ class MedicalDevice3D {
   }
 
   addLighting() {
-    const ambient = new THREE.AmbientLight(0xffffff, 1.15);
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x111111, 0.75);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.95);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x111111, 0.68);
 
-    const key = new THREE.PointLight(0xffffff, 2.8, 16);
-    key.position.set(-2.4, 3.4, 4.2);
+    const key = new THREE.PointLight(0xffffff, 2.55, 16);
+    key.position.set(-2.5, 3.3, 4.1);
 
-    const fill = new THREE.PointLight(0x86868b, 1.5, 14);
-    fill.position.set(3, -0.6, 2.6);
+    const fill = new THREE.PointLight(0x86868b, 1.35, 14);
+    fill.position.set(3.1, -0.55, 2.5);
 
-    const rim = new THREE.DirectionalLight(0xffffff, 1.35);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.25);
     rim.position.set(0.5, 2.4, -3.2);
 
     this.scene.add(ambient, hemi, key, fill, rim);
@@ -639,6 +661,8 @@ class MedicalDevice3D {
     this.bound.visibility = () => this.updateRunning();
     this.bound.beforeUnload = () => this.destroy();
     this.bound.motionChange = (event) => this.onMotionPreferenceChange(event.matches);
+    this.bound.scenarioChange = () => this.pulseScan();
+    this.bound.scanClick = () => this.pulseScan();
 
     this.container.addEventListener("mousemove", this.bound.mousemove, { passive: true });
     this.container.addEventListener("mouseleave", this.bound.mouseleave);
@@ -648,6 +672,15 @@ class MedicalDevice3D {
     window.addEventListener("resize", this.bound.resize, { passive: true });
     document.addEventListener("visibilitychange", this.bound.visibility);
     window.addEventListener("beforeunload", this.bound.beforeUnload);
+
+    const scenarioSelector = document.getElementById("scenarioSelector");
+    if (scenarioSelector) {
+      scenarioSelector.addEventListener("change", this.bound.scenarioChange);
+    }
+    const scanButton = document.getElementById("scanBiomarkerBtn");
+    if (scanButton) {
+      scanButton.addEventListener("click", this.bound.scanClick);
+    }
 
     if (this.motionQuery) {
       if (this.motionQuery.addEventListener) {
@@ -693,6 +726,18 @@ class MedicalDevice3D {
     }
   }
 
+  pulseScan() {
+    if (this.reduceMotion || !this.renderer) return;
+    this.scanBoostTarget = 1;
+  }
+
+  updateScanBoost(delta) {
+    const decay = Math.pow(0.08, delta);
+    this.scanBoostTarget *= decay;
+    const ease = 1 - Math.pow(0.004, delta);
+    this.scanBoost += (this.scanBoostTarget - this.scanBoost) * ease;
+  }
+
   updateTargets() {
     const amplitude = this.reduceMotion ? 0 : 1;
     this.targetRotationX = BASE_ROTATION_X + this.pointerY * 0.1 * amplitude;
@@ -720,6 +765,7 @@ class MedicalDevice3D {
     if (!width || !height) return;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 700 ? 1.5 : 2));
     this.renderer.setSize(width, height);
   }
 
@@ -728,6 +774,8 @@ class MedicalDevice3D {
     if (matches) {
       this.pointerX = 0;
       this.pointerY = 0;
+      this.scanBoost = 0;
+      this.scanBoostTarget = 0;
       this.updateTargets();
     }
   }
@@ -811,6 +859,8 @@ class MedicalDevice3D {
     const delta = Math.min((now - this.lastFrame) / 1000, 0.05);
     this.lastFrame = now;
     const time = this.reduceMotion ? 0 : (now - this.startTime) / 1000;
+    this.updateScanBoost(delta);
+    const boost = this.reduceMotion ? 0 : this.scanBoost;
 
     const rotationEase = 1 - Math.pow(0.001, delta);
     this.deviceGroup.rotation.x += (this.targetRotationX - this.deviceGroup.rotation.x) * rotationEase;
@@ -849,22 +899,22 @@ class MedicalDevice3D {
       this.scanArc.rotation.z = time * 0.55;
 
       const scan = 0.5 + 0.5 * Math.sin(time * 1.05 - 0.8);
-      this.responseRing.material.opacity = 0.08 + scan * 0.22;
-      const ringScale = 1 + scan * 0.06;
+      this.responseRing.material.opacity = 0.08 + scan * 0.22 + boost * 0.2;
+      const ringScale = 1 + scan * 0.06 + boost * 0.09;
       this.responseRing.scale.set(ringScale, ringScale, 1);
 
       const innerScan = 0.5 + 0.5 * Math.sin(time * 0.92 + 1.4);
-      this.responseRingTwo.material.opacity = 0.05 + innerScan * 0.18;
-      const innerScale = 0.94 + innerScan * 0.1;
+      this.responseRingTwo.material.opacity = 0.05 + innerScan * 0.18 + boost * 0.12;
+      const innerScale = 0.94 + innerScan * 0.1 + boost * 0.04;
       this.responseRingTwo.scale.set(innerScale, innerScale, 1);
 
       this.scanSweep.rotation.z = -time * 0.42;
-      this.scanSweep.material.opacity = 0.28 + scan * 0.3;
+      this.scanSweep.material.opacity = 0.28 + scan * 0.3 + boost * 0.12;
       this.grid.material.opacity = 0.16 + scan * 0.07;
-      this.scanLight.intensity = 0.28 + scan * 0.5;
-      this.emitter.material.opacity = 0.55 + scan * 0.4;
+      this.scanLight.intensity = 0.28 + scan * 0.5 + boost * 0.5;
+      this.emitter.material.opacity = 0.55 + scan * 0.4 + boost * 0.2;
       this.beamCone.material.opacity = 0.04 + scan * 0.045;
-      this.beamLine.material.opacity = 0.34 + scan * 0.22;
+      this.beamLine.material.opacity = 0.34 + scan * 0.22 + boost * 0.14;
 
       this.statusLeds.forEach((led, index) => {
         const pulse = 0.5 + 0.5 * Math.sin(time * 1.6 - index * 0.7);
@@ -882,8 +932,8 @@ class MedicalDevice3D {
 
     const cameraEase = 1 - Math.pow(0.002, delta);
     const targetCamX = this.reduceMotion ? 0 : this.pointerX * 0.16;
-    const targetCamY = 0.75 + (this.reduceMotion ? 0 : -this.pointerY * 0.1);
-    const targetCamZ = this.reduceMotion ? 6.2 : 6.2 + Math.sin(time * 0.32) * 0.07;
+    const targetCamY = 0.68 + (this.reduceMotion ? 0 : -this.pointerY * 0.09);
+    const targetCamZ = this.reduceMotion ? 6.3 : 6.3 + Math.sin(time * 0.32) * 0.06;
     this.camera.position.x += (targetCamX - this.camera.position.x) * cameraEase;
     this.camera.position.y += (targetCamY - this.camera.position.y) * cameraEase;
     this.camera.position.z += (targetCamZ - this.camera.position.z) * cameraEase;
@@ -909,6 +959,15 @@ class MedicalDevice3D {
     window.removeEventListener("resize", this.bound.resize);
     document.removeEventListener("visibilitychange", this.bound.visibility);
     window.removeEventListener("beforeunload", this.bound.beforeUnload);
+
+    const scenarioSelector = document.getElementById("scenarioSelector");
+    if (scenarioSelector) {
+      scenarioSelector.removeEventListener("change", this.bound.scenarioChange);
+    }
+    const scanButton = document.getElementById("scanBiomarkerBtn");
+    if (scanButton) {
+      scanButton.removeEventListener("click", this.bound.scanClick);
+    }
 
     if (this.motionQuery) {
       if (this.motionQuery.removeEventListener) {
