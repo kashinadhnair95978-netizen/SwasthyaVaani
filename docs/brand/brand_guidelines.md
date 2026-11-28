@@ -24,21 +24,25 @@
 ### 2.1 Primary & Accent Palettes
 | Token Name | Hex Code | Usage | Meaning |
 | :--- | :--- | :--- | :--- |
-| `--color-primary-cyan` | `#06B6D4` | Primary brand accent, active waveforms | Voice intelligence & clarity |
-| `--color-primary-blue` | `#3B82F6` | Interactive buttons, telemetry links | Clinical precision |
-| `--color-vitality-emerald` | `#10B981` | Green triage tier, healthy vitals | Hope, life, normal recovery |
-| `--color-alert-amber` | `#F59E0B` | Yellow priority triage, caution | Prompt clinical attention |
-| `--color-emergency-crimson` | `#EF4444` | Red urgent alert, 108 dispatch | Critical referral, immediate transfer |
+| `--black` | `#000000` | Primary canvas | Quiet, precise backdrop |
+| `--charcoal` | `#111111` | Elevated surfaces | Product structure |
+| `--surface` | `#1C1C1E` | Interactive controls | Tactile depth |
+| `--grey` | `#86868B` | Secondary text and metadata | Calm hierarchy |
+| `--light` | `#F5F5F7` | Primary typography and CTAs | Clarity |
+| `--white` | `#FFFFFF` | Maximum contrast | Focus |
+| `--clinical-green` | `#30D158` | Verified / normal clinical status | Medical clarity only |
+| `--clinical-yellow` | `#FFD60A` | Priority clinical status | Medical clarity only |
+| `--clinical-red` | `#FF453A` | Urgent clinical status, 108 dispatch | Medical clarity only |
 
 ### 2.2 Surface & Glassmorphism Tokens
 | Token Name | Value | Usage |
 | :--- | :--- | :--- |
-| `--bg-canvas` | `#0B0F19` | Deep slate canvas background |
-| `--bg-card` | `rgba(17, 24, 39, 0.75)` | Frosted bento card surface |
-| `--bg-card-hover` | `rgba(31, 41, 55, 0.85)` | Interactive hovered card |
-| `--border-glass` | `rgba(255, 255, 255, 0.08)` | Subtle border highlight |
-| `--border-glow-cyan` | `rgba(6, 182, 212, 0.40)` | Active focus / listening glow |
-| `--backdrop-blur` | `blur(16px)` | Glassmorphism blur depth |
+| `--bg-canvas` | `#000000` | Primary canvas |
+| `--workspace` | `#FFFFFF` | Clinical application surface |
+| `--workspace-soft` | `#F5F5F7` | Clinical application grouping surface |
+| `--border-subtle` | `rgba(255, 255, 255, 0.10)` | Dark-surface hairline |
+| `--workspace-line` | `#D2D2D7` | Light-surface separator |
+| `--backdrop-blur` | `blur(20px)` | Navigation and modal depth |
 
 ---
 
@@ -46,11 +50,11 @@
 
 | Level | Font Family | Size | Weight | Line Height | Usage |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Display 1** | *Plus Jakarta Sans* | `48px - 64px` | 800 (ExtraBold) | 1.1 | Landing Hero Title |
-| **Heading 2** | *Plus Jakarta Sans* | `32px - 40px` | 700 (Bold) | 1.2 | Section Headers |
-| **Heading 3** | *Plus Jakarta Sans* | `20px - 24px` | 600 (SemiBold) | 1.3 | Bento Card Titles |
-| **Body UI** | *Inter* | `15px - 16px` | 400 - 500 (Medium) | 1.5 | General descriptions |
-| **Telemetry / Code** | *JetBrains Mono* | `12px - 14px` | 600 (Bold) | 1.4 | Clinical metrics & HUD |
+| **Display 1** | *SF Pro Display / Inter* | `42px - 76px` | 600 (SemiBold) | 1.06 | Landing Hero Title |
+| **Heading 2** | *SF Pro Display / Inter* | `32px - 48px` | 600 (SemiBold) | 1.1 | Section Headers |
+| **Heading 3** | *SF Pro Display / Inter* | `20px - 26px` | 600 (SemiBold) | 1.2 | Feature Titles |
+| **Body UI** | *Inter* | `14px - 16px` | 400 - 500 (Medium) | 1.6 | General descriptions |
+| **Telemetry / Code** | *JetBrains Mono* | `10px - 12px` | 500 - 600 | 1.4 | Clinical metrics & HUD |
 
 ---
 
@@ -59,12 +63,12 @@
 ### 4.1 Bento Grid Layout
 * Rounded corners: `18px - 24px`.
 * Dual-layered borders: Inside `1px solid rgba(255, 255, 255, 0.08)` with subtle outer shadow `0 20px 40px -15px rgba(0, 0, 0, 0.6)`.
-* Radial ambient glow beneath high-priority cards.
+* Restrained hairline borders and deep shadows; no decorative gradients.
 
 ### 4.2 Voice Audio Waveform
-* Bars: 32 individual frequency columns with reactive height scaling.
-* Ambient gradient: Cyan (`#06B6D4`) transitioning to Emerald (`#10B981`).
-* Pulse animation: 1.4s infinite cubic-bezier breathing animation when microphone is active.
+* Bars: 18 individual frequency columns with reactive height scaling.
+* Idle bars are calibrated grey; active session uses clinical red (`#FF453A`) only while recording.
+* Smooth breathing animation while the microphone is active.
 
 ### 4.3 Optical Reticle Scanner
 * 4-corner targeting brackets with pulsing crosshair center.

@@ -3,6 +3,11 @@
  * Powered by Three.js WebGL Engine
  */
 
+"use strict";
+
+const BASE_ROTATION_X = 0.06;
+const BASE_ROTATION_Y = -0.14;
+
 class MedicalDevice3D {
   constructor(containerId) {
     this.container = document.getElementById(containerId);
@@ -11,13 +16,52 @@ class MedicalDevice3D {
     this.scene = null;
     this.camera = null;
     this.renderer = null;
+    this.stage = null;
     this.deviceGroup = null;
-    this.particles = null;
-    this.laserBeam = null;
-    this.mouseX = 0;
-    this.mouseY = 0;
-    this.targetRotationY = 0;
-    this.targetRotationX = 0;
+    this.examTarget = null;
+    this.probeArm = null;
+    this.probeHead = null;
+    this.scanLight = null;
+    this.responseRing = null;
+    this.scanArc = null;
+    this.emitter = null;
+    this.beamLine = null;
+    this.beamCone = null;
+    this.beamGeo = null;
+    this.waveGeo = null;
+    this.grid = null;
+    this.hudBars = [];
+    this.responseRingTwo = null;
+    this.scanSweep = null;
+    this.probeCable = null;
+    this.statusLeds = [];
+    this.beamBeads = [];
+    this.beamBeadGeo = null;
+
+    this.resources = [];
+    this.bound = {};
+    this.observer = null;
+    this.frameId = null;
+    this.running = false;
+    this.inView = true;
+    this.animateBound = () => this.animate();
+
+    this.motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    this.reduceMotion = this.motionQuery ? this.motionQuery.matches : false;
+
+    this.pointerX = 0;
+    this.pointerY = 0;
+    this.targetRotationX = BASE_ROTATION_X;
+    this.targetRotationY = BASE_ROTATION_Y;
+
+    this.startTime = performance.now();
+    this.lastFrame = this.startTime;
+
+    this.upVec = new THREE.Vector3(0, 1, 0);
+    this.tipLocal = new THREE.Vector3(0, 0, 0.16);
+    this.tipVec = new THREE.Vector3();
+    this.targetVec = new THREE.Vector3();
+    this.dirVec = new THREE.Vector3();
 
     this.init();
   }
@@ -26,191 +70,878 @@ class MedicalDevice3D {
     const width = this.container.clientWidth || 600;
     const height = this.container.clientHeight || 380;
 
-    // 1. Scene & Camera
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    this.camera.position.set(0, 1.2, 5.5);
+    this.scene.fog = new THREE.Fog(0x000000, 5.5, 13);
 
-    // 2. Renderer
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    this.camera.position.set(0, 0.75, 6.2);
+    this.camera.lookAt(0, 0, 0);
+
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.setClearColor(0x000000, 0);
+    if (THREE.sRGBEncoding) this.renderer.outputEncoding = THREE.sRGBEncoding;
+    this.renderer.domElement.setAttribute("aria-hidden", "true");
+
     this.container.innerHTML = "";
     this.container.appendChild(this.renderer.domElement);
+    this.container.__medicalDevice3D = this;
 
-    // 3. Lighting
-    const ambientLight = new THREE.AmbientLight(0x0b1120, 2.5);
-    this.scene.add(ambientLight);
+    this.addLighting();
+    this.buildStage();
+    this.buildDevice();
+    this.buildBeam();
+    this.bindListeners();
+    this.observeVisibility();
+  }
 
-    const cyanPointLight = new THREE.PointLight(0x06b6d4, 4, 15);
-    cyanPointLight.position.set(2, 3, 3);
-    this.scene.add(cyanPointLight);
+  track(...items) {
+    items.forEach((item) => {
+      if (item && typeof item.dispose === "function" && !this.resources.includes(item)) {
+        this.resources.push(item);
+      }
+    });
+  }
 
-    const emeraldPointLight = new THREE.PointLight(0x10b981, 3, 15);
-    emeraldPointLight.position.set(-2, -1, 2);
-    this.scene.add(emeraldPointLight);
+  addLighting() {
+    const ambient = new THREE.AmbientLight(0xffffff, 1.15);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x111111, 0.75);
 
-    const blueRimLight = new THREE.DirectionalLight(0x3b82f6, 1.8);
-    blueRimLight.position.set(0, 4, -3);
-    this.scene.add(blueRimLight);
+    const key = new THREE.PointLight(0xffffff, 2.8, 16);
+    key.position.set(-2.4, 3.4, 4.2);
 
-    // 4. Construct 3D Medical Triage Terminal Device
+    const fill = new THREE.PointLight(0x86868b, 1.5, 14);
+    fill.position.set(3, -0.6, 2.6);
+
+    const rim = new THREE.DirectionalLight(0xffffff, 1.35);
+    rim.position.set(0.5, 2.4, -3.2);
+
+    this.scene.add(ambient, hemi, key, fill, rim);
+  }
+
+  buildStage() {
+    this.stage = new THREE.Group();
+    this.scene.add(this.stage);
+
+    this.grid = new THREE.GridHelper(12, 24, 0x48484a, 0x1c1c1e);
+    const grid = this.grid;
+    grid.position.y = -1.32;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.2;
+    grid.material.depthWrite = false;
+    this.stage.add(grid);
+    this.track(grid.geometry, grid.material);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    const shade = ctx.createRadialGradient(128, 128, 8, 128, 128, 128);
+    shade.addColorStop(0, "rgba(0, 0, 0, 0.78)");
+    shade.addColorStop(0.55, "rgba(0, 0, 0, 0.32)");
+    shade.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, 256, 256);
+
+    const shadowTexture = new THREE.CanvasTexture(canvas);
+    const shadowGeo = new THREE.PlaneGeometry(4.4, 2.4);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTexture,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false
+    });
+    const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.set(0, -1.3, 0.25);
+    this.stage.add(shadow);
+    this.track(shadowGeo, shadowMat, shadowTexture);
+  }
+
+  roundedRectShape(width, height, radius) {
+    const x = -width / 2;
+    const y = -height / 2;
+    const shape = new THREE.Shape();
+    shape.moveTo(x + radius, y);
+    shape.lineTo(x + width - radius, y);
+    shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+    shape.lineTo(x + width, y + height - radius);
+    shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    shape.lineTo(x + radius, y + height);
+    shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+    shape.lineTo(x, y + radius);
+    shape.quadraticCurveTo(x, y, x + radius, y);
+    return shape;
+  }
+
+  createCircleLine(radius, color, opacity) {
+    const points = [];
+    for (let i = 0; i < 48; i++) {
+      const angle = (i / 48) * Math.PI * 2;
+      points.push(new THREE.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, 0));
+    }
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    const material = new THREE.LineBasicMaterial({
+      color,
+      transparent: true,
+      opacity,
+      depthWrite: false
+    });
+    this.track(geometry, material);
+    return new THREE.LineLoop(geometry, material);
+  }
+
+  buildDevice() {
     this.deviceGroup = new THREE.Group();
+    this.deviceGroup.rotation.set(BASE_ROTATION_X, BASE_ROTATION_Y, 0);
+    this.deviceGroup.position.y = 0.05;
+    this.stage.add(this.deviceGroup);
 
-    // Main Chassis (Sleek slate-metallic tablet body)
-    const chassisGeo = new THREE.BoxGeometry(3.2, 2.2, 0.22);
+    const chassisShape = this.roundedRectShape(3.2, 2.2, 0.24);
+    const chassisGeo = new THREE.ExtrudeGeometry(chassisShape, {
+      depth: 0.22,
+      bevelEnabled: true,
+      bevelThickness: 0.035,
+      bevelSize: 0.035,
+      bevelSegments: 3,
+      curveSegments: 10
+    });
+    chassisGeo.translate(0, 0, -0.11);
     const chassisMat = new THREE.MeshStandardMaterial({
-      color: 0x0f172a,
-      metalness: 0.85,
-      roughness: 0.2,
-      envMapIntensity: 1.5
+      color: 0x111111,
+      metalness: 0.82,
+      roughness: 0.3
     });
     const chassis = new THREE.Mesh(chassisGeo, chassisMat);
     this.deviceGroup.add(chassis);
+    this.track(chassisGeo, chassisMat);
 
-    // Screen Glass Layer
-    const screenGeo = new THREE.PlaneGeometry(2.9, 1.85);
+    const bezelGeo = new THREE.PlaneGeometry(2.96, 1.94);
+    const bezelMat = new THREE.MeshStandardMaterial({
+      color: 0x1c1c1e,
+      metalness: 0.7,
+      roughness: 0.38
+    });
+    const bezel = new THREE.Mesh(bezelGeo, bezelMat);
+    bezel.position.z = 0.14;
+    this.deviceGroup.add(bezel);
+    this.track(bezelGeo, bezelMat);
+
+    const screenGeo = new THREE.PlaneGeometry(2.86, 1.84);
     const screenMat = new THREE.MeshStandardMaterial({
-      color: 0x020617,
-      metalness: 0.95,
-      roughness: 0.1,
-      emissive: 0x06b6d4,
-      emissiveIntensity: 0.08
+      color: 0x000000,
+      metalness: 0.65,
+      roughness: 0.18,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.025
     });
     const screen = new THREE.Mesh(screenGeo, screenMat);
-    screen.position.z = 0.12;
+    screen.position.z = 0.155;
     this.deviceGroup.add(screen);
+    this.track(screenGeo, screenMat);
 
-    // Glowing Optical Scanner Sensor Cylinder (Reticle Camera)
-    const lensRingGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.12, 32);
-    const lensRingMat = new THREE.MeshStandardMaterial({
-      color: 0x334155,
+    const buttonMat = new THREE.MeshStandardMaterial({
+      color: 0x48484a,
       metalness: 0.9,
-      roughness: 0.1
+      roughness: 0.22
     });
-    const lensRing = new THREE.Mesh(lensRingGeo, lensRingMat);
-    lensRing.rotation.x = Math.PI / 2;
-    lensRing.position.set(0.9, 0.55, 0.16);
-    this.deviceGroup.add(lensRing);
-
-    const lensInnerGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.14, 32);
-    const lensInnerMat = new THREE.MeshBasicMaterial({
-      color: 0x06b6d4
+    [0.42, -0.18].forEach((y) => {
+      const geo = new THREE.BoxGeometry(0.035, 0.34, 0.1);
+      const button = new THREE.Mesh(geo, buttonMat);
+      button.position.set(1.63, y, 0);
+      this.deviceGroup.add(button);
+      this.track(geo);
     });
-    const lensInner = new THREE.Mesh(lensInnerGeo, lensInnerMat);
-    lensInner.rotation.x = Math.PI / 2;
-    lensInner.position.set(0.9, 0.55, 0.17);
-    this.deviceGroup.add(lensInner);
+    this.track(buttonMat);
 
-    // Optical Laser Reticle Beam Projector
-    const laserGeo = new THREE.ConeGeometry(0.7, 2.2, 32, 1, true);
-    const laserMat = new THREE.MeshBasicMaterial({
-      color: 0x06b6d4,
-      transparent: true,
-      opacity: 0.22,
-      side: THREE.DoubleSide
-    });
-    this.laserBeam = new THREE.Mesh(laserGeo, laserMat);
-    this.laserBeam.rotation.x = -Math.PI / 2;
-    this.laserBeam.position.set(0.9, 0.55, 1.25);
-    this.deviceGroup.add(this.laserBeam);
-
-    // Glowing Heartbeat / Soundwave Ribbon on Device Screen
-    const wavePoints = [];
-    for (let i = -1.2; i <= 0.4; i += 0.08) {
-      const y = Math.sin(i * 7) * 0.25 * (i > -0.5 && i < 0.1 ? 1.8 : 0.5);
-      wavePoints.push(new THREE.Vector3(i, y - 0.2, 0.13));
-    }
-    const waveGeo = new THREE.BufferGeometry().setFromPoints(wavePoints);
-    const waveMat = new THREE.LineBasicMaterial({ color: 0x10b981, linewidth: 2 });
-    const waveLine = new THREE.Line(waveGeo, waveMat);
-    this.deviceGroup.add(waveLine);
-
-    this.scene.add(this.deviceGroup);
-
-    // 5. Floating Telemetry Particle Nodes (Patient Pathway Stream)
-    const particleCount = 120;
-    const particleGeo = new THREE.BufferGeometry();
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-
-    for (let i = 0; i < particleCount * 3; i += 3) {
-      positions[i] = (Math.random() - 0.5) * 8;
-      positions[i + 1] = (Math.random() - 0.5) * 6;
-      positions[i + 2] = (Math.random() - 0.5) * 4;
-
-      // Cyan to Emerald gradients
-      colors[i] = 0.02 + Math.random() * 0.1;
-      colors[i + 1] = 0.7 + Math.random() * 0.3;
-      colors[i + 2] = 0.8 + Math.random() * 0.2;
-    }
-
-    particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    particleGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-    const particleMat = new THREE.PointsMaterial({
-      size: 0.045,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.6
-    });
-
-    this.particles = new THREE.Points(particleGeo, particleMat);
-    this.scene.add(this.particles);
-
-    // 6. Interaction Listeners
-    this.container.addEventListener("mousemove", (e) => this.onMouseMove(e));
-    window.addEventListener("resize", () => this.onResize());
-
-    // 7. Start Animation Loop
-    this.animate();
+    this.buildExamSurface();
+    this.buildWaveform();
+    this.buildHud();
+    this.buildStatusLeds();
+    this.buildProbe();
   }
 
-  onMouseMove(e) {
+  buildExamSurface() {
+    this.examTarget = new THREE.Group();
+    this.examTarget.position.set(-0.52, 0.3, 0.17);
+    this.deviceGroup.add(this.examTarget);
+
+    const discGeo = new THREE.CircleGeometry(0.34, 48);
+    const discMat = new THREE.MeshBasicMaterial({
+      color: 0x111111,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false
+    });
+    const disc = new THREE.Mesh(discGeo, discMat);
+    this.examTarget.add(disc);
+    this.track(discGeo, discMat);
+
+    [0.12, 0.22, 0.31].forEach((radius, index) => {
+      const ring = this.createCircleLine(radius, 0x86868b, 0.2 + index * 0.07);
+      ring.position.z = 0.006 + index * 0.002;
+      this.examTarget.add(ring);
+    });
+
+    const centerGeo = new THREE.CircleGeometry(0.045, 24);
+    const centerMat = new THREE.MeshBasicMaterial({
+      color: 0xf5f5f7,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false
+    });
+    const center = new THREE.Mesh(centerGeo, centerMat);
+    center.position.z = 0.012;
+    this.examTarget.add(center);
+    this.track(centerGeo, centerMat);
+
+    const responseGeo = new THREE.RingGeometry(0.295, 0.31, 48);
+    const responseMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.12,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    this.responseRing = new THREE.Mesh(responseGeo, responseMat);
+    this.responseRing.position.z = 0.016;
+    this.examTarget.add(this.responseRing);
+    this.track(responseGeo, responseMat);
+
+    const responseTwoGeo = new THREE.RingGeometry(0.19, 0.205, 48);
+    const responseTwoMat = new THREE.MeshBasicMaterial({
+      color: 0xf5f5f7,
+      transparent: true,
+      opacity: 0.08,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    this.responseRingTwo = new THREE.Mesh(responseTwoGeo, responseTwoMat);
+    this.responseRingTwo.position.z = 0.017;
+    this.examTarget.add(this.responseRingTwo);
+    this.track(responseTwoGeo, responseTwoMat);
+
+    const sweepGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.33, 0, 0)
+    ]);
+    const sweepMat = new THREE.LineBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false
+    });
+    this.scanSweep = new THREE.Line(sweepGeo, sweepMat);
+    this.scanSweep.position.z = 0.024;
+    this.examTarget.add(this.scanSweep);
+    this.track(sweepGeo, sweepMat);
+
+    const arcGeo = new THREE.RingGeometry(0.36, 0.375, 48, 1, 0, Math.PI * 0.5);
+    const arcMat = new THREE.MeshBasicMaterial({
+      color: 0xf5f5f7,
+      transparent: true,
+      opacity: 0.34,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    this.scanArc = new THREE.Mesh(arcGeo, arcMat);
+    this.scanArc.position.z = 0.02;
+    this.examTarget.add(this.scanArc);
+    this.track(arcGeo, arcMat);
+  }
+
+  buildWaveform() {
+    this.waveGroup = new THREE.Group();
+    this.waveGroup.position.set(0, -0.48, 0.17);
+    this.deviceGroup.add(this.waveGroup);
+
+    this.waveCount = 72;
+    this.wavePositions = new Float32Array(this.waveCount * 3);
+    this.waveBaseX = new Float32Array(this.waveCount);
+
+    for (let i = 0; i < this.waveCount; i++) {
+      const x = -1.25 + (2.5 * i) / (this.waveCount - 1);
+      this.waveBaseX[i] = x;
+      this.wavePositions[i * 3] = x;
+      this.wavePositions[i * 3 + 1] = 0;
+      this.wavePositions[i * 3 + 2] = 0;
+    }
+
+    this.waveGeo = new THREE.BufferGeometry();
+    this.waveGeo.setAttribute("position", new THREE.BufferAttribute(this.wavePositions, 3));
+    const waveMat = new THREE.LineBasicMaterial({
+      color: 0xf5f5f7,
+      transparent: true,
+      opacity: 0.82,
+      depthWrite: false
+    });
+    const waveLine = new THREE.Line(this.waveGeo, waveMat);
+    this.waveGroup.add(waveLine);
+    this.track(this.waveGeo, waveMat);
+
+    const baseGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-1.3, -0.02, 0),
+      new THREE.Vector3(1.3, -0.02, 0)
+    ]);
+    const baseMat = new THREE.LineBasicMaterial({
+      color: 0x48484a,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false
+    });
+    const baseline = new THREE.Line(baseGeo, baseMat);
+    this.waveGroup.add(baseline);
+    this.track(baseGeo, baseMat);
+  }
+
+  buildHud() {
+    this.hudGroup = new THREE.Group();
+    this.hudGroup.position.set(0.62, 0.28, 0.17);
+    this.deviceGroup.add(this.hudGroup);
+
+    const frameGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-0.47, -0.4, 0),
+      new THREE.Vector3(0.47, -0.4, 0),
+      new THREE.Vector3(0.47, 0.4, 0),
+      new THREE.Vector3(-0.47, 0.4, 0)
+    ]);
+    const frameMat = new THREE.LineBasicMaterial({
+      color: 0x86868b,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false
+    });
+    const frame = new THREE.LineLoop(frameGeo, frameMat);
+    this.hudGroup.add(frame);
+    this.track(frameGeo, frameMat);
+
+    const barGeo = new THREE.PlaneGeometry(0.035, 1);
+    this.track(barGeo);
+    this.hudBars = [];
+    for (let i = 0; i < 6; i++) {
+      const barMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0xf5f5f7 : 0x86868b,
+        transparent: true,
+        opacity: 0.48,
+        depthWrite: false
+      });
+      const bar = new THREE.Mesh(barGeo, barMat);
+      const height = 0.16 + i * 0.04;
+      bar.position.set(-0.35 + i * 0.14, -0.4 + height / 2, 0.004);
+      bar.scale.y = height;
+      this.hudGroup.add(bar);
+      this.hudBars.push(bar);
+      this.track(barMat);
+    }
+
+    const traceGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-0.4, 0, 0),
+      new THREE.Vector3(-0.24, 0.08, 0),
+      new THREE.Vector3(-0.08, -0.06, 0),
+      new THREE.Vector3(0.08, 0.11, 0),
+      new THREE.Vector3(0.24, -0.04, 0),
+      new THREE.Vector3(0.4, 0.03, 0)
+    ]);
+    const traceMat = new THREE.LineBasicMaterial({
+      color: 0xf5f5f7,
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false
+    });
+    const trace = new THREE.Line(traceGeo, traceMat);
+    trace.position.y = 0.22;
+    this.hudGroup.add(trace);
+    this.track(traceGeo, traceMat);
+  }
+
+  buildStatusLeds() {
+    const ledGeo = new THREE.CircleGeometry(0.026, 16);
+    this.track(ledGeo);
+    this.statusLeds = [];
+    [0.62, 0.46, 0.3].forEach((y) => {
+      const ledMat = new THREE.MeshBasicMaterial({
+        color: 0xf5f5f7,
+        transparent: true,
+        opacity: 0.25,
+        depthWrite: false
+      });
+      const led = new THREE.Mesh(ledGeo, ledMat);
+      led.position.set(1.24, y, 0.17);
+      this.deviceGroup.add(led);
+      this.statusLeds.push(led);
+      this.track(ledMat);
+    });
+  }
+
+  buildProbe() {
+    this.probeRoot = new THREE.Group();
+    this.probeRoot.position.set(1.22, 0.72, 0.32);
+    this.deviceGroup.add(this.probeRoot);
+
+    const hingeGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.14, 24);
+    const hingeMat = new THREE.MeshStandardMaterial({
+      color: 0x48484a,
+      metalness: 0.9,
+      roughness: 0.2
+    });
+    const hinge = new THREE.Mesh(hingeGeo, hingeMat);
+    hinge.rotation.x = Math.PI / 2;
+    this.probeRoot.add(hinge);
+    this.track(hingeGeo, hingeMat);
+
+    const hingeDotGeo = new THREE.CircleGeometry(0.055, 24);
+    const hingeDotMat = new THREE.MeshBasicMaterial({
+      color: 0xf5f5f7,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false
+    });
+    const hingeDot = new THREE.Mesh(hingeDotGeo, hingeDotMat);
+    hingeDot.position.z = 0.08;
+    this.probeRoot.add(hingeDot);
+    this.track(hingeDotGeo, hingeDotMat);
+
+    this.probeArm = new THREE.Group();
+    this.probeArm.rotation.z = -0.42;
+    this.probeRoot.add(this.probeArm);
+
+    const armGeo = new THREE.BoxGeometry(0.92, 0.055, 0.055);
+    const arm = new THREE.Mesh(armGeo, hingeMat);
+    arm.position.x = -0.46;
+    this.probeArm.add(arm);
+    this.track(armGeo);
+
+    const cableGeo = new THREE.BufferGeometry();
+    cableGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(14 * 3), 3));
+    const cableMat = new THREE.LineBasicMaterial({
+      color: 0x48484a,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false
+    });
+    this.probeCable = new THREE.Line(cableGeo, cableMat);
+    this.probeArm.add(this.probeCable);
+    this.track(cableGeo, cableMat);
+
+    this.probeHead = new THREE.Group();
+    this.probeHead.position.x = -0.92;
+    this.probeArm.add(this.probeHead);
+
+    const headGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.24, 32);
+    const headMat = new THREE.MeshStandardMaterial({
+      color: 0x2c2c2e,
+      metalness: 0.9,
+      roughness: 0.2
+    });
+    const head = new THREE.Mesh(headGeo, headMat);
+    head.rotation.x = Math.PI / 2;
+    this.probeHead.add(head);
+    this.track(headGeo, headMat);
+
+    const lensGeo = new THREE.TorusGeometry(0.135, 0.022, 10, 32);
+    const lensMat = new THREE.MeshStandardMaterial({
+      color: 0xf5f5f7,
+      metalness: 0.65,
+      roughness: 0.22
+    });
+    const lens = new THREE.Mesh(lensGeo, lensMat);
+    lens.position.z = 0.13;
+    this.probeHead.add(lens);
+    this.track(lensGeo, lensMat);
+
+    const glassGeo = new THREE.CircleGeometry(0.108, 32);
+    const glassMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.82,
+      depthWrite: false
+    });
+    const glass = new THREE.Mesh(glassGeo, glassMat);
+    glass.position.z = 0.135;
+    this.probeHead.add(glass);
+    this.track(glassGeo, glassMat);
+
+    const emitterGeo = new THREE.CircleGeometry(0.035, 24);
+    const emitterMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false
+    });
+    this.emitter = new THREE.Mesh(emitterGeo, emitterMat);
+    this.emitter.position.z = 0.142;
+    this.probeHead.add(this.emitter);
+    this.track(emitterGeo, emitterMat);
+
+    this.scanLight = new THREE.PointLight(0xffffff, 0.45, 2.6);
+    this.scanLight.position.set(0, 0, 0.2);
+    this.probeHead.add(this.scanLight);
+  }
+
+  buildBeam() {
+    this.beamGeo = new THREE.BufferGeometry();
+    this.beamGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
+    const beamMat = new THREE.LineBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false
+    });
+    this.beamLine = new THREE.Line(this.beamGeo, beamMat);
+    this.stage.add(this.beamLine);
+    this.track(this.beamGeo, beamMat);
+
+    const coneGeo = new THREE.ConeGeometry(0.12, 1, 20, 1, true);
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.07,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    this.beamCone = new THREE.Mesh(coneGeo, coneMat);
+    this.stage.add(this.beamCone);
+    this.track(coneGeo, coneMat);
+
+    this.beamBeadGeo = new THREE.SphereGeometry(0.018, 8, 8);
+    this.track(this.beamBeadGeo);
+    this.beamBeads = [];
+    for (let i = 0; i < 3; i++) {
+      const beadMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false
+      });
+      const bead = new THREE.Mesh(this.beamBeadGeo, beadMat);
+      this.stage.add(bead);
+      this.beamBeads.push(bead);
+      this.track(beadMat);
+    }
+  }
+
+  bindListeners() {
+    this.bound.mousemove = (event) => this.onPointerMove(event.clientX, event.clientY);
+    this.bound.mouseleave = () => this.onPointerLeave();
+    this.bound.touchmove = (event) => {
+      if (event.touches && event.touches.length) {
+        this.onPointerMove(event.touches[0].clientX, event.touches[0].clientY);
+      }
+    };
+    this.bound.touchend = () => this.onPointerLeave();
+    this.bound.touchcancel = () => this.onPointerLeave();
+    this.bound.resize = () => this.onResize();
+    this.bound.visibility = () => this.updateRunning();
+    this.bound.beforeUnload = () => this.destroy();
+    this.bound.motionChange = (event) => this.onMotionPreferenceChange(event.matches);
+
+    this.container.addEventListener("mousemove", this.bound.mousemove, { passive: true });
+    this.container.addEventListener("mouseleave", this.bound.mouseleave);
+    this.container.addEventListener("touchmove", this.bound.touchmove, { passive: true });
+    this.container.addEventListener("touchend", this.bound.touchend, { passive: true });
+    this.container.addEventListener("touchcancel", this.bound.touchcancel, { passive: true });
+    window.addEventListener("resize", this.bound.resize, { passive: true });
+    document.addEventListener("visibilitychange", this.bound.visibility);
+    window.addEventListener("beforeunload", this.bound.beforeUnload);
+
+    if (this.motionQuery) {
+      if (this.motionQuery.addEventListener) {
+        this.motionQuery.addEventListener("change", this.bound.motionChange);
+      } else if (this.motionQuery.addListener) {
+        this.motionQuery.addListener(this.bound.motionChange);
+      }
+    }
+  }
+
+  observeVisibility() {
+    if ("IntersectionObserver" in window) {
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          this.inView = entries[0].isIntersecting;
+          this.updateRunning();
+        },
+        { threshold: 0.01 }
+      );
+      this.observer.observe(this.container);
+    }
+    this.updateRunning();
+  }
+
+  updateRunning() {
+    const shouldRun = this.inView && !document.hidden && !!this.renderer;
+    if (shouldRun) this.start();
+    else this.stop();
+  }
+
+  start() {
+    if (this.running || !this.renderer) return;
+    this.running = true;
+    this.lastFrame = performance.now();
+    this.frameId = requestAnimationFrame(this.animateBound);
+  }
+
+  stop() {
+    this.running = false;
+    if (this.frameId !== null) {
+      cancelAnimationFrame(this.frameId);
+      this.frameId = null;
+    }
+  }
+
+  updateTargets() {
+    const amplitude = this.reduceMotion ? 0 : 1;
+    this.targetRotationX = BASE_ROTATION_X + this.pointerY * 0.1 * amplitude;
+    this.targetRotationY = BASE_ROTATION_Y + this.pointerX * 0.24 * amplitude;
+  }
+
+  onPointerMove(clientX, clientY) {
     const rect = this.container.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    this.targetRotationY = (x / rect.width) * 0.6;
-    this.targetRotationX = (y / rect.height) * 0.4;
+    if (!rect.width || !rect.height) return;
+    this.pointerX = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
+    this.pointerY = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
+    this.updateTargets();
+  }
+
+  onPointerLeave() {
+    this.pointerX = 0;
+    this.pointerY = 0;
+    this.updateTargets();
   }
 
   onResize() {
     if (!this.container || !this.renderer || !this.camera) return;
     const width = this.container.clientWidth;
     const height = this.container.clientHeight;
+    if (!width || !height) return;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
   }
 
+  onMotionPreferenceChange(matches) {
+    this.reduceMotion = matches;
+    if (matches) {
+      this.pointerX = 0;
+      this.pointerY = 0;
+      this.updateTargets();
+    }
+  }
+
+  updateWaveform(time) {
+    const positions = this.wavePositions;
+    if (this.reduceMotion) {
+      for (let i = 0; i < this.waveCount; i++) positions[i * 3 + 1] = 0;
+    } else {
+      const pulseCenter = ((time * 0.34) % 2.8) - 1.4;
+      for (let i = 0; i < this.waveCount; i++) {
+        const x = this.waveBaseX[i];
+        const phase = x * 3.4 - time * 1.55;
+        let y = Math.sin(phase) * 0.1 + Math.sin(phase * 0.47 + 1.2) * 0.045;
+
+        const peak = (x - pulseCenter) / 0.16;
+        y += Math.exp(-peak * peak) * 0.26;
+
+        const trough = (x - pulseCenter + 0.42) / 0.2;
+        y -= Math.exp(-trough * trough) * 0.08;
+
+        positions[i * 3 + 1] = y;
+      }
+    }
+    this.waveGeo.attributes.position.needsUpdate = true;
+  }
+
+  updateProbeCable(time) {
+    if (!this.probeCable) return;
+    const positions = this.probeCable.geometry.attributes.position.array;
+    const count = positions.length / 3;
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const arc = Math.sin(Math.PI * t);
+      positions[i * 3] = -0.92 * t;
+      positions[i * 3 + 1] = -0.1 * arc +
+        (this.reduceMotion ? 0 : Math.sin(time * 0.9 + t * Math.PI) * 0.012 * arc);
+      positions[i * 3 + 2] = 0.05 * arc;
+    }
+    this.probeCable.geometry.attributes.position.needsUpdate = true;
+  }
+
+  updateBeam(time) {
+    this.stage.updateMatrixWorld(true);
+
+    this.tipVec.copy(this.tipLocal);
+    this.probeHead.localToWorld(this.tipVec);
+    this.targetVec.setFromMatrixPosition(this.examTarget.matrixWorld);
+
+    const positions = this.beamGeo.attributes.position.array;
+    positions[0] = this.tipVec.x;
+    positions[1] = this.tipVec.y;
+    positions[2] = this.tipVec.z;
+    positions[3] = this.targetVec.x;
+    positions[4] = this.targetVec.y;
+    positions[5] = this.targetVec.z;
+    this.beamGeo.attributes.position.needsUpdate = true;
+
+    this.dirVec.copy(this.tipVec).sub(this.targetVec);
+    const length = Math.max(this.dirVec.length(), 0.001);
+    this.dirVec.divideScalar(length);
+
+    this.beamCone.position.copy(this.targetVec).add(this.tipVec).multiplyScalar(0.5);
+    this.beamCone.quaternion.setFromUnitVectors(this.upVec, this.dirVec);
+    this.beamCone.scale.set(1, length, 1);
+
+    this.beamBeads.forEach((bead, index) => {
+      const phase = this.reduceMotion ? (index + 1) / 4 : (time * 0.45 + index / 3) % 1;
+      bead.position.lerpVectors(this.targetVec, this.tipVec, phase);
+      bead.material.opacity = this.reduceMotion
+        ? 0.28
+        : 0.2 + 0.3 * Math.sin(phase * Math.PI);
+    });
+  }
+
   animate() {
-    requestAnimationFrame(() => this.animate());
+    if (!this.running) return;
+    this.frameId = requestAnimationFrame(this.animateBound);
 
-    const time = Date.now() * 0.001;
+    const now = performance.now();
+    const delta = Math.min((now - this.lastFrame) / 1000, 0.05);
+    this.lastFrame = now;
+    const time = this.reduceMotion ? 0 : (now - this.startTime) / 1000;
 
-    // Smooth device motion
-    if (this.deviceGroup) {
-      this.deviceGroup.rotation.y += (this.targetRotationY - this.deviceGroup.rotation.y) * 0.05;
-      this.deviceGroup.rotation.x += (this.targetRotationX - this.deviceGroup.rotation.x) * 0.05;
+    const rotationEase = 1 - Math.pow(0.001, delta);
+    this.deviceGroup.rotation.x += (this.targetRotationX - this.deviceGroup.rotation.x) * rotationEase;
+    this.deviceGroup.rotation.y += (this.targetRotationY - this.deviceGroup.rotation.y) * rotationEase;
 
-      // Subtle float oscillation
-      this.deviceGroup.position.y = Math.sin(time * 1.5) * 0.1;
+    if (this.reduceMotion) {
+      this.deviceGroup.position.y = 0.05;
+      this.probeArm.rotation.z = -0.42;
+      this.probeHead.rotation.y = 0;
+      this.probeHead.rotation.z = 0;
+      this.scanArc.rotation.z = 0;
+      this.responseRing.material.opacity = 0.1;
+      this.responseRing.scale.set(1, 1, 1);
+      this.responseRingTwo.material.opacity = 0.06;
+      this.responseRingTwo.scale.set(1, 1, 1);
+      this.scanSweep.rotation.z = 0;
+      this.scanSweep.material.opacity = 0.26;
+      this.grid.material.opacity = 0.2;
+      this.scanLight.intensity = 0.3;
+      this.emitter.material.opacity = 0.75;
+      this.beamCone.material.opacity = 0.06;
+      this.beamLine.material.opacity = 0.45;
+      this.statusLeds.forEach((led, index) => {
+        led.material.opacity = index === 0 ? 0.5 : 0.22;
+      });
+      this.hudBars.forEach((bar, index) => {
+        const height = 0.12 + (index % 3) * 0.06;
+        bar.scale.y = height;
+        bar.position.y = -0.4 + height / 2;
+      });
+    } else {
+      this.deviceGroup.position.y = 0.05 + Math.sin(time * 0.8) * 0.035;
+      this.probeArm.rotation.z = -0.42 + Math.sin(time * 0.55) * 0.055;
+      this.probeHead.rotation.y = Math.sin(time * 0.4) * 0.07;
+      this.probeHead.rotation.z = Math.sin(time * 0.45 + 0.8) * 0.05;
+      this.scanArc.rotation.z = time * 0.55;
 
-      // Laser reticle pulse
-      if (this.laserBeam) {
-        this.laserBeam.material.opacity = 0.15 + Math.sin(time * 4) * 0.1;
+      const scan = 0.5 + 0.5 * Math.sin(time * 1.05 - 0.8);
+      this.responseRing.material.opacity = 0.08 + scan * 0.22;
+      const ringScale = 1 + scan * 0.06;
+      this.responseRing.scale.set(ringScale, ringScale, 1);
+
+      const innerScan = 0.5 + 0.5 * Math.sin(time * 0.92 + 1.4);
+      this.responseRingTwo.material.opacity = 0.05 + innerScan * 0.18;
+      const innerScale = 0.94 + innerScan * 0.1;
+      this.responseRingTwo.scale.set(innerScale, innerScale, 1);
+
+      this.scanSweep.rotation.z = -time * 0.42;
+      this.scanSweep.material.opacity = 0.28 + scan * 0.3;
+      this.grid.material.opacity = 0.16 + scan * 0.07;
+      this.scanLight.intensity = 0.28 + scan * 0.5;
+      this.emitter.material.opacity = 0.55 + scan * 0.4;
+      this.beamCone.material.opacity = 0.04 + scan * 0.045;
+      this.beamLine.material.opacity = 0.34 + scan * 0.22;
+
+      this.statusLeds.forEach((led, index) => {
+        const pulse = 0.5 + 0.5 * Math.sin(time * 1.6 - index * 0.7);
+        led.material.opacity = 0.18 + pulse * 0.45;
+      });
+      this.hudBars.forEach((bar, index) => {
+        const height = 0.1 + (0.5 + 0.5 * Math.sin(time * 1.2 + index * 0.55)) * 0.46;
+        bar.scale.y = height;
+        bar.position.y = -0.4 + height / 2;
+      });
+    }
+
+    this.updateWaveform(time);
+    this.updateProbeCable(time);
+
+    const cameraEase = 1 - Math.pow(0.002, delta);
+    const targetCamX = this.reduceMotion ? 0 : this.pointerX * 0.16;
+    const targetCamY = 0.75 + (this.reduceMotion ? 0 : -this.pointerY * 0.1);
+    const targetCamZ = this.reduceMotion ? 6.2 : 6.2 + Math.sin(time * 0.32) * 0.07;
+    this.camera.position.x += (targetCamX - this.camera.position.x) * cameraEase;
+    this.camera.position.y += (targetCamY - this.camera.position.y) * cameraEase;
+    this.camera.position.z += (targetCamZ - this.camera.position.z) * cameraEase;
+    this.camera.lookAt(0, 0, 0);
+
+    this.updateBeam(time);
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  destroy() {
+    this.stop();
+
+    if (this.observer) {
+      this.observer.disconnect();
+      this.observer = null;
+    }
+
+    this.container.removeEventListener("mousemove", this.bound.mousemove);
+    this.container.removeEventListener("mouseleave", this.bound.mouseleave);
+    this.container.removeEventListener("touchmove", this.bound.touchmove);
+    this.container.removeEventListener("touchend", this.bound.touchend);
+    this.container.removeEventListener("touchcancel", this.bound.touchcancel);
+    window.removeEventListener("resize", this.bound.resize);
+    document.removeEventListener("visibilitychange", this.bound.visibility);
+    window.removeEventListener("beforeunload", this.bound.beforeUnload);
+
+    if (this.motionQuery) {
+      if (this.motionQuery.removeEventListener) {
+        this.motionQuery.removeEventListener("change", this.bound.motionChange);
+      } else if (this.motionQuery.removeListener) {
+        this.motionQuery.removeListener(this.bound.motionChange);
       }
     }
 
-    // Orbit particles
-    if (this.particles) {
-      this.particles.rotation.y = time * 0.08;
+    this.resources.forEach((resource) => {
+      if (resource && typeof resource.dispose === "function") resource.dispose();
+    });
+    this.resources.length = 0;
+
+    if (this.renderer) {
+      this.renderer.dispose();
+      const canvas = this.renderer.domElement;
+      if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (this.container && this.container.__medicalDevice3D === this) {
+      delete this.container.__medicalDevice3D;
+    }
+
+    this.scene = null;
+    this.camera = null;
+    this.renderer = null;
+    this.stage = null;
+    this.deviceGroup = null;
   }
 }
+
+window.MedicalDevice3D = MedicalDevice3D;
 
 document.addEventListener("DOMContentLoaded", () => {
   new MedicalDevice3D("threeHeroCanvas");

@@ -58,6 +58,11 @@ def health_check():
         "mode": "Live Edge & Universal Offline Scribe"
     }
 
+
+@app.get("/health")
+def health_check_alias():
+    return health_check()
+
 # 2. Spoken Clinical Intake (Wispr Flow)
 @app.post("/api/voice/process")
 def process_voice_transcript(req: VoiceProcessRequest):
@@ -203,3 +208,7 @@ if os.path.exists(static_dir):
             with open(index_path, "r", encoding="utf-8") as f:
                 return f.read()
         return "<h1>SwasthyaVaani Terminal</h1>"
+
+    # Serve CSS, JS, images and other site files from the site root so the
+    # relative asset paths in index.html work when opened at http://localhost:8000/
+    app.mount("/", StaticFiles(directory=static_dir, html=True), name="site")
